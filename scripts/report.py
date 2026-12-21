@@ -36,10 +36,10 @@ def dedupe(rows):
         k = (r["model"], r["task"])
         if k not in best or best[k]["stopped"] == "api_error":
             best[k] = r
-    dropped = [r for r in best.values() if r["stopped"] == "api_error"]
+    dropped = [r for r in best.values() if r["stopped"] in ("api_error", "truncated")]
     if dropped:
         print(f"WARNING: dropping {len(dropped)} api_error episodes with no clean rerun")
-    return [r for r in best.values() if r["stopped"] != "api_error"]
+    return [r for r in best.values() if r["stopped"] not in ("api_error", "truncated")]
 
 
 def pct(rows):
@@ -64,7 +64,7 @@ def summarize(rows, models):
             "cached_tokens": sum(r.get("cached_tokens", 0) for r in rs),
             "completion_tokens": sum(r["completion_tokens"] for r in rs),
             "cost_usd": sum(r["cost"] for r in rs),
-            "api_errors": sum(r["stopped"] == "api_error" for r in rs),
+            "api_errors": sum(r["stopped"] in ("api_error", "truncated") for r in rs),
             "stopped": dict(collections.Counter(r["stopped"] for r in rs)),
             "by_type": {k: [sum(r["passed"] for r in v), len(v)] for k, v in sorted(by_type.items())},
             "by_n": {k: [sum(r["passed"] for r in v), len(v)] for k, v in sorted(by_n.items())},
