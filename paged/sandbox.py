@@ -19,7 +19,7 @@ class Sandbox:
 
     def __enter__(self):
         subprocess.run(
-            ["docker", "run", "-d", "--name", self.name, "--hostname", "prod-web-01",
+            ["docker", "run", "-d", "--init", "--name", self.name, "--hostname", "prod-web-01",
              f"--cpus={self.cpus}", f"--memory={self.memory}", f"--network={self.network}",
              self.image, "sleep", "infinity"],
             check=True, capture_output=True,
