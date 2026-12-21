@@ -52,9 +52,10 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
 - webstack (2026-12-21): 3 root causes per incident, calibrated to Haiku ~40-60%. Canonical vs randomized on Haiku:
   40% vs 54%, gap -14pp [-32, +6], no canonical advantage (results/canonical-vs-randomized/README.md).
   Top failure: over-caution (stops when the fix touches another team's job): 33/64 hand-labeled (keyword script 31).
-- Authority ablation (results/authority-ablation/README.md): same 20 boxes, prompt +1 line granting authority over
-  other teams' jobs. Haiku 55% -> 85% (+30pp [+2, +53], McNemar p=0.15), over-caution 4 -> 1. Mostly a prompt/authority
-  effect. `paged gen webstack --authority` writes -A/-B pairs; scripts/ablation.py does the paired stats.
+- Authority ablation (results/authority-ablation/README.md): 40 paired boxes, prompt +1 line granting authority over
+  other teams' jobs. Haiku 55% -> 90% (+35pp [+16, +51], McNemar p=0.003), over-caution 8 -> 1 of 40. The over-caution
+  was a missing-authority effect. Not yet tested on a second model. `paged gen webstack --authority` writes -A/-B
+  pairs; scripts/ablation.py does the paired stats.
 - scripts/report.py builds results/<name>/ (tables + chart.png); scripts/replay.py replays a trace for video
 
 Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`
