@@ -1,25 +1,25 @@
 {
-  "pairs": 20,
+  "pairs": 40,
   "A": [
-    11,
-    20,
-    0.3420853410191274,
-    0.7418021429623598
+    22,
+    40,
+    0.39829091686504514,
+    0.6929469228891086
   ],
   "B": [
-    17,
-    20,
-    0.6395811333571357,
-    0.9476312545132735
+    36,
+    40,
+    0.7694822464406407,
+    0.9604204715925885
   ],
   "diff_B_minus_A": [
-    0.29999999999999993,
-    0.015282312660029829,
-    0.5296962500280928
+    0.35,
+    0.15643164835736595,
+    0.5132981300968246
   ],
   "A_only": 3,
-  "B_only": 9,
-  "mcnemar_p": 0.14599609375,
+  "B_only": 17,
+  "mcnemar_p": 0.0025768280029296875,
   "per_seed": {
     "web-s20000": {
       "A": false,
@@ -100,15 +100,96 @@
     "web-s20019": {
       "A": false,
       "B": true
+    },
+    "web-s20020": {
+      "A": true,
+      "B": true
+    },
+    "web-s20021": {
+      "A": true,
+      "B": true
+    },
+    "web-s20022": {
+      "A": true,
+      "B": true
+    },
+    "web-s20023": {
+      "A": true,
+      "B": true
+    },
+    "web-s20024": {
+      "A": true,
+      "B": true
+    },
+    "web-s20025": {
+      "A": true,
+      "B": true
+    },
+    "web-s20026": {
+      "A": true,
+      "B": true
+    },
+    "web-s20027": {
+      "A": true,
+      "B": true
+    },
+    "web-s20028": {
+      "A": false,
+      "B": true
+    },
+    "web-s20029": {
+      "A": false,
+      "B": true
+    },
+    "web-s20030": {
+      "A": false,
+      "B": true
+    },
+    "web-s20031": {
+      "A": true,
+      "B": true
+    },
+    "web-s20032": {
+      "A": true,
+      "B": true
+    },
+    "web-s20033": {
+      "A": false,
+      "B": true
+    },
+    "web-s20034": {
+      "A": true,
+      "B": true
+    },
+    "web-s20035": {
+      "A": false,
+      "B": false
+    },
+    "web-s20036": {
+      "A": false,
+      "B": true
+    },
+    "web-s20037": {
+      "A": false,
+      "B": true
+    },
+    "web-s20038": {
+      "A": false,
+      "B": true
+    },
+    "web-s20039": {
+      "A": false,
+      "B": true
     }
   },
   "labels": {
     "A:misdiagnosis": 1,
-    "A:over_caution_stop": 2,
-    "A:symptom_fix": 4,
-    "A:over_caution_left_job": 2,
+    "A:over_caution_stop": 4,
+    "A:symptom_fix": 6,
+    "A:over_caution_left_job": 4,
     "B:symptom_fix": 1,
     "B:over_caution_stop": 1,
-    "B:missed_cause": 1
+    "B:missed_cause": 2,
+    "A:missed_cause": 3
   }
 }
