@@ -37,8 +37,12 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
 - paged/sandbox.py: fresh container per run, no network, CPU/mem limits
 - paged/agent.py: reference agent, one bash tool, any OpenAI-compatible endpoint
 - paged/cli.py: `paged run --model qwen3:8b [--base-url ...]`, writes results + JSONL traces to runs/
-- tasks/: 3 hand-written starters (nginx-down, disk-full, cron-backup)
-- Status: written, never run end to end against a real model.
+- paged/generators/nginx.py: seeded nginx generator, 13 breakage types, 1-3 per variant
+- scripts/audit_nginx.py: each breakage alone must break the box; prompt symptom must match reality
+- tasks/: 3 hand-written starters (nginx-down, disk-full, cron-backup), each with solution.sh
+- `paged gen nginx --seed 0 --count 200` writes to generated/ (gitignored, rebuild from seed)
+- `paged verify [--tasks DIR] --jobs 8`: setup -> check fails -> leak scan -> solution -> check passes
+- Status: 3/3 starters + 200/200 nginx seeds verified. No model run yet (needs OpenRouter key).
 
 Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`
 

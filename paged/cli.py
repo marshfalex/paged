@@ -2,7 +2,9 @@
 import argparse
 import json
 import os
+import shlex
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -31,7 +33,8 @@ def run(args):
                 passed = box.exec(task.check, timeout=120).exit_code == 0
             row = {"task": task.id, "category": task.category, "difficulty": task.difficulty,
                    "attempt": attempt, "model": args.model, "passed": passed,
-                   "seconds": round(time.time() - t0, 1), **info}
+                   "seconds": round(time.time() - t0, 1),
+                   "breakages": (task.meta or {}).get("breakages"), **info}
             results.append(row)
             (out_dir / f"{task.id}-{attempt}.trace.jsonl").write_text(
                 "\n".join(json.dumps(t) for t in trace))
@@ -43,27 +46,69 @@ def run(args):
     print(f"Results and traces: {out_dir}")
 
 
-def verify(args):
-    """For every task: setup -> check must FAIL -> solution -> check must PASS."""
-    tasks = load_tasks(Path(args.tasks), args.only)
-    bad = 0
-    for task in tasks:
+def _leak_probe(task) -> list[str]:
+    """One distinctive line from each host-only file. None may exist in the container."""
+    probes = []
+    texts = {"check.sh": task.check, "solution.sh": task.solution or ""}
+    if task.meta:
+        texts["meta.json"] = json.dumps(task.meta)
+    for name, text in texts.items():
+        lines = [l.strip() for l in text.splitlines() if len(l.strip()) > 20 and l.strip() not in task.setup]
+        if lines:
+            probes.append(max(lines, key=len))
+    return probes
+
+
+def verify_one(task, leak_scan=True):
+    """setup -> check must FAIL -> (leak scan) -> solution -> check must PASS."""
+    if not task.solution:
+        return task.id, "no solution.sh", 0.0
+    with Sandbox(task.image) as box:
         t0 = time.time()
-        if not task.solution:
-            print(f"SKIP  {task.id:<20} no solution.sh"); bad += 1; continue
-        with Sandbox(task.image) as box:
-            stages = [("setup", task.setup, 0), ("check-broken", task.check, "fail"),
-                      ("solution", task.solution, 0), ("check-fixed", task.check, 0)]
-            err = None
-            for name, script, want in stages:
-                r = box.exec(script, timeout=300)
-                ok = (r.exit_code != 0) if want == "fail" else (r.exit_code == 0)
-                if not ok:
-                    err = f"{name} exit={r.exit_code}: {r.output[-300:].strip()}"; break
-        bad += err is not None
-        print(f"{'OK  ' if not err else 'BAD '}  {task.id:<20} {time.time()-t0:.1f}s  {err or ''}")
-    print(f"\n{len(tasks)-bad}/{len(tasks)} tasks verified solvable")
+        r = box.exec(task.setup, timeout=300)
+        setup_s = time.time() - t0
+        if r.exit_code != 0:
+            return task.id, f"setup exit={r.exit_code}: {r.output[-300:].strip()}", setup_s
+        r = box.exec(task.check, timeout=120)
+        if r.exit_code == 0:
+            return task.id, "check passes on the broken box", setup_s
+        if leak_scan:
+            for probe in _leak_probe(task):
+                hit = box.exec("grep -rlF --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev -e "
+                               + shlex.quote(probe) + " / 2>/dev/null | head -3", timeout=120)
+                if hit.output.strip():
+                    return task.id, f"grader/solution text found in container: {hit.output.strip()}", setup_s
+        r = box.exec(task.solution, timeout=300)
+        if r.exit_code != 0:
+            return task.id, f"solution exit={r.exit_code}: {r.output[-300:].strip()}", setup_s
+        r = box.exec(task.check, timeout=120)
+        if r.exit_code != 0:
+            return task.id, f"check fails after solution: {r.output[-300:].strip()}", setup_s
+    return task.id, None, setup_s
+
+
+def verify(args):
+    tasks = load_tasks(Path(args.tasks), args.only)
+    t0, bad, setup_times = time.time(), 0, []
+    with ThreadPoolExecutor(args.jobs) as ex:
+        for tid, err, setup_s in ex.map(lambda t: verify_one(t, not args.no_leak_scan), tasks):
+            bad += err is not None
+            setup_times.append(setup_s)
+            if err or args.verbose:
+                print(f"{'OK  ' if not err else 'BAD '}  {tid:<20} setup={setup_s:.2f}s  {err or ''}", flush=True)
+    n = len(tasks)
+    avg = sum(setup_times) / max(n, 1)
+    print(f"\n{n-bad}/{n} tasks verified solvable  (avg setup {avg:.2f}s, wall {time.time()-t0:.0f}s, jobs={args.jobs})")
     raise SystemExit(1 if bad else 0)
+
+
+def gen(args):
+    from .generators import nginx
+    out = Path(args.out)
+    seeds = range(args.seed, args.seed + args.count)
+    for s in seeds:
+        nginx.write_variant(out, s)
+    print(f"wrote {len(seeds)} {args.generator} variants (seeds {seeds.start}-{seeds.stop-1}) to {out}")
 
 
 def main():
@@ -80,6 +125,15 @@ def main():
     v = sub.add_parser("verify", help="prove each task is broken after setup and fixed by solution.sh")
     v.add_argument("--tasks", default="tasks")
     v.add_argument("--only", nargs="*")
+    v.add_argument("--jobs", type=int, default=4)
+    v.add_argument("--no-leak-scan", action="store_true", help="skip scanning the container for grader text")
+    v.add_argument("-v", "--verbose", action="store_true")
+    g = sub.add_parser("gen", help="generate task variants")
+    g.add_argument("generator", choices=["nginx"])
+    g.add_argument("--seed", type=int, default=0, help="first seed")
+    g.add_argument("--count", type=int, default=10)
+    g.add_argument("--out", default="generated/nginx")
+    g.set_defaults(func=gen)
     v.set_defaults(func=verify)
     args = p.parse_args()
     args.func(args)
