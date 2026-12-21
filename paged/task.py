@@ -15,6 +15,7 @@ class Task:
     setup: str
     check: str
     path: Path
+    solution: str | None = None
 
 
 def load_task(path: Path) -> Task:
@@ -29,6 +30,7 @@ def load_task(path: Path) -> Task:
         setup=(path / "setup.sh").read_text(),
         check=(path / "check.sh").read_text(),
         path=path,
+        solution=(path / "solution.sh").read_text() if (path / "solution.sh").exists() else None,
     )
 
 

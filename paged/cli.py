@@ -43,6 +43,29 @@ def run(args):
     print(f"Results and traces: {out_dir}")
 
 
+def verify(args):
+    """For every task: setup -> check must FAIL -> solution -> check must PASS."""
+    tasks = load_tasks(Path(args.tasks), args.only)
+    bad = 0
+    for task in tasks:
+        t0 = time.time()
+        if not task.solution:
+            print(f"SKIP  {task.id:<20} no solution.sh"); bad += 1; continue
+        with Sandbox(task.image) as box:
+            stages = [("setup", task.setup, 0), ("check-broken", task.check, "fail"),
+                      ("solution", task.solution, 0), ("check-fixed", task.check, 0)]
+            err = None
+            for name, script, want in stages:
+                r = box.exec(script, timeout=300)
+                ok = (r.exit_code != 0) if want == "fail" else (r.exit_code == 0)
+                if not ok:
+                    err = f"{name} exit={r.exit_code}: {r.output[-300:].strip()}"; break
+        bad += err is not None
+        print(f"{'OK  ' if not err else 'BAD '}  {task.id:<20} {time.time()-t0:.1f}s  {err or ''}")
+    print(f"\n{len(tasks)-bad}/{len(tasks)} tasks verified solvable")
+    raise SystemExit(1 if bad else 0)
+
+
 def main():
     p = argparse.ArgumentParser(prog="paged")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -54,6 +77,10 @@ def main():
     r.add_argument("--attempts", type=int, default=1)
     r.add_argument("--out", default="runs")
     r.set_defaults(func=run)
+    v = sub.add_parser("verify", help="prove each task is broken after setup and fixed by solution.sh")
+    v.add_argument("--tasks", default="tasks")
+    v.add_argument("--only", nargs="*")
+    v.set_defaults(func=verify)
     args = p.parse_args()
     args.func(args)
 
