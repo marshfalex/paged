@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import shlex
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -15,34 +16,60 @@ from .sandbox import Sandbox
 from .task import load_tasks
 
 
+def run_episode(client, model, task, attempt):
+    trace, t0 = [], time.time()
+    with Sandbox(task.image) as box:
+        setup = box.exec(task.setup, timeout=300)
+        if setup.exit_code != 0:
+            print(f"[setup failed] {task.id}: {setup.output[-500:]}", flush=True)
+            return None, trace
+        info = run_agent(client, model, task.prompt, box, task.max_steps, trace)
+        chk = box.exec(task.check, timeout=120)
+    passed = chk.exit_code == 0
+    trace.append({"type": "grade", "passed": passed, "check_output": chk.output[-2000:]})
+    meta = task.meta or {}
+    row = {"task": task.id, "category": task.category, "difficulty": task.difficulty,
+           "attempt": attempt, "model": model, "passed": passed,
+           "seconds": round(time.time() - t0, 1), "seed": meta.get("seed"),
+           "breakages": meta.get("breakages"), "n_breakages": meta.get("n_breakages"), **info}
+    return row, trace
+
+
 def run(args):
     client = OpenAI(base_url=args.base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"))
     tasks = load_tasks(Path(args.tasks), args.only)
     out_dir = Path(args.out) / f"{datetime.now():%Y%m%d-%H%M%S}-{args.model.replace('/', '_').replace(':', '_')}"
     out_dir.mkdir(parents=True, exist_ok=True)
-    results = []
-    for task in tasks:
-        for attempt in range(args.attempts):
-            trace, t0 = [], time.time()
-            with Sandbox(task.image) as box:
-                setup = box.exec(task.setup, timeout=300)
-                if setup.exit_code != 0:
-                    print(f"[setup failed] {task.id}: {setup.output[-500:]}")
-                    continue
-                info = run_agent(client, args.model, task.prompt, box, task.max_steps, trace)
-                passed = box.exec(task.check, timeout=120).exit_code == 0
-            row = {"task": task.id, "category": task.category, "difficulty": task.difficulty,
-                   "attempt": attempt, "model": args.model, "passed": passed,
-                   "seconds": round(time.time() - t0, 1),
-                   "breakages": (task.meta or {}).get("breakages"), **info}
+    results, spent, lock = [], 0.0, threading.Lock()
+    stop = threading.Event()
+
+    def one(job):
+        nonlocal spent
+        task, attempt = job
+        if stop.is_set():
+            return
+        row, trace = run_episode(client, args.model, task, attempt)
+        (out_dir / f"{task.id}-{attempt}.trace.jsonl").write_text("\n".join(json.dumps(t) for t in trace))
+        if row is None:
+            return
+        with lock:
             results.append(row)
-            (out_dir / f"{task.id}-{attempt}.trace.jsonl").write_text(
-                "\n".join(json.dumps(t) for t in trace))
-            print(f"{'PASS' if passed else 'FAIL'}  {task.id:<20} steps={info['steps']:<3} {row['seconds']}s  ({info['stopped']})")
-    (out_dir / "results.jsonl").write_text("\n".join(json.dumps(r) for r in results))
+            spent += row["cost"]
+            with open(out_dir / "results.jsonl", "a") as f:
+                f.write(json.dumps(row) + "\n")
+            if args.max_cost and spent >= args.max_cost:
+                print(f"[budget] spent ${spent:.3f} >= ${args.max_cost}; stopping new episodes", flush=True)
+                stop.set()
+        print(f"{'PASS' if row['passed'] else 'FAIL'}  {task.id:<20} steps={row['steps']:<3} "
+              f"{row['seconds']}s ${row['cost']:.4f} ({row['stopped']})", flush=True)
+
+    jobs = [(t, a) for t in tasks for a in range(args.attempts)]
+    with ThreadPoolExecutor(args.jobs) as ex:
+        list(ex.map(one, jobs))
     n = len(results)
     if n:
-        print(f"\n{args.model}: {sum(r['passed'] for r in results)}/{n} passed ({100*sum(r['passed'] for r in results)/n:.0f}%)")
+        k = sum(r["passed"] for r in results)
+        print(f"\n{args.model}: {k}/{n} passed ({100*k/n:.0f}%)  cost ${spent:.4f}")
     print(f"Results and traces: {out_dir}")
 
 
@@ -121,6 +148,8 @@ def main():
     r.add_argument("--only", nargs="*", help="task ids to run")
     r.add_argument("--attempts", type=int, default=1)
     r.add_argument("--out", default="runs")
+    r.add_argument("--jobs", type=int, default=1, help="episodes in parallel")
+    r.add_argument("--max-cost", type=float, default=0, help="stop starting episodes once this many USD are spent")
     r.set_defaults(func=run)
     v = sub.add_parser("verify", help="prove each task is broken after setup and fixed by solution.sh")
     v.add_argument("--tasks", default="tasks")
