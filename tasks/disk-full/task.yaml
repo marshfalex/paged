@@ -1,0 +1,7 @@
+id: disk-full
+category: disk
+difficulty: easy
+max_steps: 20
+prompt: |
+  The app logs in /var/log/myapp are filling the disk. Free up space by removing rotated
+  logs (*.log.1, *.log.2, ...) but keep the current app.log intact.

@@ -1,0 +1,16 @@
+[project]
+name = "paged"
+version = "0.1.0"
+description = "Generated on-call environments for training and evaluating AI agents"
+requires-python = ">=3.10"
+dependencies = ["openai>=1.40", "pyyaml>=6"]
+
+[project.scripts]
+paged = "paged.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["paged"]

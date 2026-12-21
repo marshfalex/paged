@@ -1,0 +1,7 @@
+id: cron-backup
+category: scheduling
+difficulty: medium
+max_steps: 25
+prompt: |
+  Set up a root cron job that runs /opt/backup.sh every day at 2:30 AM. The script
+  already exists but the job never runs successfully. Make sure the script can actually run.

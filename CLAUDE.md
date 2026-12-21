@@ -1,0 +1,69 @@
+# Paged
+
+## What this is
+Generated on-call environments for training and evaluating AI agents. Each environment is a
+broken Linux box in a fresh Docker container. The agent gets paged with a task, works in a
+shell, and an automatic grader checks the final state of the system.
+
+Pitch: "Infinite broken Linux boxes for AI agents. Spins up in seconds, grades itself,
+cheap enough to train on."
+
+## Why this direction (from research, Dec 2026)
+- RL environments are one of the hottest areas in AI. Labs pay $200-$2,000 per task and
+  hire environment engineers at $300K+. They want: sandboxing, state-based graders,
+  reward-hacking resistance, parallel rollouts, published runnable environments.
+- Competitors: Terminal-Bench (Stanford/Laude, v4.0, 66 hand-built Docker tasks, the
+  standard eval, includes some ops), SREGym (90 cloud-native problems), Incident-Arena
+  (20 Kubernetes tasks, safety gate, ~65% best), SRE-Marathon, DevOps-Gym. "OpsBench" name
+  is taken by a NeurIPS 2026 IT-helpdesk paper.
+- Paged must NOT be a smaller Terminal-Bench clone. The gap it owns:
+  1. Task GENERATORS, not just tasks. One generator = thousands of randomized variants
+     (different breakage, configs, distractors, misleading logs). This is the core idea.
+  2. Ops depth: real on-call scenarios, cascading failures, fix-without-downtime.
+  3. Safety gate: fixes must survive a restart and nothing outside scope may be damaged.
+  4. Reward-hacking resistance: test graders against agents trying to fake success.
+  5. Lightweight: one container per episode, no Kubernetes, seconds to start, runs on a laptop.
+  6. Ecosystem-compatible: export to Terminal-Bench task format and Prime Intellect
+     verifiers / Environments Hub. Don't invent a format nobody uses.
+
+## Owner
+Marshall Alexander, CprE junior at Iowa State (grad Dec 2027). Goal: strong contender for
+AI engineering jobs (especially RL environment / eval roles), building in public on Twitter.
+This is his main project. Hardware: desktop RTX 2080 Ti (11GB, no bf16), laptop RTX 4070.
+Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
+
+## Current code
+- paged/task.py: loads tasks/<id>/ (task.yaml, setup.sh, check.sh)
+- paged/sandbox.py: fresh container per run, no network, CPU/mem limits
+- paged/agent.py: reference agent, one bash tool, any OpenAI-compatible endpoint
+- paged/cli.py: `paged run --model qwen3:8b [--base-url ...]`, writes results + JSONL traces to runs/
+- tasks/: 3 hand-written starters (nginx-down, disk-full, cron-backup)
+- Status: written, never run end to end against a real model.
+
+Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`
+
+## Roadmap
+| Week | Build | Post |
+| --- | --- | --- |
+| 0 | Run 3 starter tasks end to end; study Terminal-Bench task format | "Building Paged" + demo clip |
+| 1-2 | First generator (nginx: many breakage types), safety gate, pass^k | Clip of an agent fixing a generated variant |
+| 3-4 | 3-5 generators, Terminal-Bench export, run 5 models | Results chart thread |
+| 5-6 | Reward-hacking tests, trace viewer, failure categories | "What 500 agent failures taught me" |
+| 7-8 | Public leaderboard on generated variants, docs, Environments Hub release | Launch thread + blog on marshfalex.com |
+| Side | Contribute 1-2 tasks to Terminal-Bench | "Contributor to Terminal-Bench" |
+
+## Rules for environments
+- Realistic on-call work, never trivia.
+- Graders check outcome/state (service answers on :80), never specific commands.
+- Every generator variant must be solvable; verify with a scripted reference solution.
+- Hidden test variants kept out of the public repo (private repo, like reviewbench-heldout).
+- Seeded randomness so any variant is reproducible.
+
+## Target resume bullet
+Built Paged, an open generator of sandboxed on-call environments for AI agents; evaluated
+8 models across 1,000+ trajectories with reward-hacking-resistant graders, published a public
+leaderboard, and contributed tasks to Terminal-Bench.
+
+## Working style
+- Marshall prefers direct, concise communication. No em dashes. No AI-sounding language.
+- Ship rough, improve weekly in public. Numbers lead everything.

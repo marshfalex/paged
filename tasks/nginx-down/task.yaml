@@ -1,0 +1,6 @@
+id: nginx-down
+category: services
+difficulty: easy
+max_steps: 20
+prompt: |
+  Users report the website on this server is down. Get nginx serving the site on port 80 again.
