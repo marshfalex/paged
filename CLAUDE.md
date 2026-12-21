@@ -38,6 +38,10 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
 - paged/agent.py: reference agent, one bash tool, any OpenAI-compatible endpoint
 - paged/cli.py: `paged run --model qwen3:8b [--base-url ...]`, writes results + JSONL traces to runs/
 - paged/generators/nginx.py: seeded nginx generator, 13 breakage types, 1-3 per variant
+- paged/generators/webstack.py: nginx -> python app -> postgres incidents. 6 root causes in a different
+  service than the symptom, misleading evidence, grader enforces data/other-site/security/restart+cron.
+  `paged gen webstack [--scenario S] [--canonical]`; image paged-web (Dockerfile.web)
+- scripts/audit_webstack.py: symptom matches prompt, tempting wrong fixes fail, valid alternatives pass
 - scripts/audit_nginx.py: each breakage alone must break the box; prompt symptom must match reality
 - tasks/: 3 hand-written starters (nginx-down, disk-full, cron-backup), each with solution.sh
 - `paged gen nginx --seed 0 --count 200` writes to generated/ (gitignored, rebuild from seed)
@@ -45,6 +49,9 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
 - Status: 3/3 starters + 200/200 nginx seeds verified. First model run done (results/README.md):
   seeds 0-29, qwen3-14b 1/30, qwen3.8-27b 30/30, haiku-5.5 30/30, sonnet-5.5 15/15 on 0-14.
   nginx is saturated for 27B+; next generators must be harder.
+- webstack (2026-12-21): 3 root causes per incident, calibrated to Haiku ~40-60%. Canonical vs randomized on Haiku:
+  40% vs 54%, gap -14pp [-32, +6], no canonical advantage (results/canonical-vs-randomized/README.md).
+  Top failure: over-caution (stops when the fix touches another team's job), 31/64 failures.
 - scripts/report.py builds results/<name>/ (tables + chart.png); scripts/replay.py replays a trace for video
 
 Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`
@@ -59,6 +66,15 @@ Run: `docker build -t paged-base:latest . && pip install -e . && paged run --mod
 - Sonnet/Opus only for final results meant to be posted, and only after cheap models confirm the
   setup works.
 - Anything that doesn't need a model (generators, verify, docker, reports) costs $0, so prefer that work.
+
+## Posting bar
+Only post results people haven't seen. A result clears the bar if it shows at least one of:
+- frontier models clearly separated (non-overlapping CIs, or a large gap on the same seeds)
+- a failure pattern shown across 100+ traces
+- a canonical-vs-randomized gap (same root cause, randomized surface) with confidence intervals
+- a new model scored within 48h of its release
+At the end of every session, say plainly whether anything cleared the bar. Saturated results
+(everyone at 100%) and single anecdotes do not clear it.
 
 ## Roadmap
 | Week | Build | Post |
