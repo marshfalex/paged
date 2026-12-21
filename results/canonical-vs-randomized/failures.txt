@@ -1,0 +1,4 @@
+64 failures out of 130 episodes
+  gave_up_cautious    31  (48%)  e.g. 20261221-112921-anthropic_claude-haiku-5.5/web-canon-c1-3
+  recurring_fault     18  (28%)  e.g. 20261221-112921-anthropic_claude-haiku-5.5/web-canon-c1-5
+  false_success       15  (23%)  e.g. 20261221-112921-anthropic_claude-haiku-5.5/web-canon-c5-0

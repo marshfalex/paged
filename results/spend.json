@@ -57,6 +57,69 @@
       "model": "anthropic/claude-sonnet-5.5",
       "episodes": 10,
       "cost_usd": 0.27437
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-104501-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 10,
+      "cost_usd": 0.05499
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-105220-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 10,
+      "cost_usd": 0.07625
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-105633-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 10,
+      "cost_usd": 0.09284
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-110257-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 10,
+      "cost_usd": 0.15794
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-111659-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 10,
+      "cost_usd": 0.11719
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-112921-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 30,
+      "cost_usd": 0.33744
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-114631-anthropic_claude-haiku-5.5 (variants, killed at 77/100 by harness time limit)",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 77,
+      "cost_usd": 0.9063
+    },
+    {
+      "date": "2026-12-21",
+      "label": "6 in-flight episodes lost when that run was killed (not graded), reconciled to OpenRouter",
+      "model": "anthropic/claude-haiku-5.5-lost",
+      "episodes": 0,
+      "cost_usd": 0.0411
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-122132-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 23,
+      "cost_usd": 0.2328
     }
   ]
 }

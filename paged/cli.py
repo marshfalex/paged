@@ -167,11 +167,19 @@ def verify(args):
 
 
 def gen(args):
-    from .generators import nginx
-    out = Path(args.out)
+    from .generators import nginx, webstack
+    out = Path(args.out or f"generated/{args.generator}")
     seeds = range(args.seed, args.seed + args.count)
     for s in seeds:
-        nginx.write_variant(out, s)
+        if args.generator == "nginx":
+            nginx.write_variant(out, s)
+        elif args.canonical:
+            for j, sc in enumerate(webstack.CANONICAL):
+                webstack.write_variant(out, 0, scenario=sc, canonical=True, task_id=f"web-canon-c{j + 1}")
+            break
+        else:
+            webstack.write_variant(out, s, scenario=args.scenario,
+                                   task_id=f"web-{args.scenario.replace('+', '.')}-s{s:05d}" if args.scenario else None)
     print(f"wrote {len(seeds)} {args.generator} variants (seeds {seeds.start}-{seeds.stop-1}) to {out}")
 
 
@@ -196,10 +204,12 @@ def main():
     v.add_argument("--no-leak-scan", action="store_true", help="skip scanning the container for grader text")
     v.add_argument("-v", "--verbose", action="store_true")
     g = sub.add_parser("gen", help="generate task variants")
-    g.add_argument("generator", choices=["nginx"])
+    g.add_argument("generator", choices=["nginx", "webstack"])
+    g.add_argument("--scenario", help="webstack: fix the root cause, randomize the rest")
+    g.add_argument("--canonical", action="store_true", help="webstack: write the fixed canonical tasks")
     g.add_argument("--seed", type=int, default=0, help="first seed")
     g.add_argument("--count", type=int, default=10)
-    g.add_argument("--out", default="generated/nginx")
+    g.add_argument("--out", default=None, help="default generated/<generator>")
     g.set_defaults(func=gen)
     v.set_defaults(func=verify)
     args = p.parse_args()
