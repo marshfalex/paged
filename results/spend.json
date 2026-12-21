@@ -120,6 +120,13 @@
       "model": "anthropic/claude-haiku-5.5",
       "episodes": 23,
       "cost_usd": 0.2328
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-173425-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 40,
+      "cost_usd": 0.47458
     }
   ]
 }

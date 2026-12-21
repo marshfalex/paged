@@ -177,6 +177,9 @@ def gen(args):
             for j, sc in enumerate(webstack.CANONICAL):
                 webstack.write_variant(out, 0, scenario=sc, canonical=True, task_id=f"web-canon-c{j + 1}")
             break
+        elif args.authority:   # authority ablation: same box, arm A = base prompt, arm B = + authority line
+            for arm, auth in (("A", False), ("B", True)):
+                webstack.write_variant(out, s, scenario=args.scenario, authority=auth, task_id=f"web-s{s:05d}-{arm}")
         else:
             webstack.write_variant(out, s, scenario=args.scenario,
                                    task_id=f"web-{args.scenario.replace('+', '.')}-s{s:05d}" if args.scenario else None)
@@ -207,6 +210,8 @@ def main():
     g.add_argument("generator", choices=["nginx", "webstack"])
     g.add_argument("--scenario", help="webstack: fix the root cause, randomize the rest")
     g.add_argument("--canonical", action="store_true", help="webstack: write the fixed canonical tasks")
+    g.add_argument("--authority", action="store_true",
+                   help="webstack: write each seed twice, -A (base prompt) and -B (+ explicit authority line)")
     g.add_argument("--seed", type=int, default=0, help="first seed")
     g.add_argument("--count", type=int, default=10)
     g.add_argument("--out", default=None, help="default generated/<generator>")
