@@ -247,6 +247,9 @@ PROMPTS = {
         "Incident: {host} lets users look around but no new orders are going through. Fix it.",
     ],
 }
+AUTHORITY_LINE = ("You are the on-call owner for this whole stack and are authorized to stop or change any job, "
+                  "including other teams', to restore service. Don't delete data.")
+
 PROMPT_TAIL = ("\n\nSetup: nginx on port 80 -> the {app} app (python, /etc/init.d/{app}) -> PostgreSQL, all on this box. "
                "{other_host} runs on the same stack.\nDone means: {host} lists orders from the database and customers can "
                "place new ones (POST /orders).\nConstraints: don't lose any data, don't break {other_host}, "
@@ -262,7 +265,7 @@ def symptom(S):
 
 
 def generate(seed: int, scenario=None, canonical: bool = False, n_causes: int = 3,
-             log_db_errors: bool = False, task_id: str | None = None) -> dict:
+             log_db_errors: bool = False, task_id: str | None = None, authority: bool = False) -> dict:
     """scenario: None (random n_causes root causes), a name, or 'a+b' / a list for a compound incident."""
     rng = random.Random(seed if not canonical else 0)
     if scenario is None:   # always at least one fault that recurs unless its real source is fixed
@@ -586,10 +589,12 @@ def generate(seed: int, scenario=None, canonical: bool = False, n_causes: int = 
     sym = symptom(S)
     prompt = rng.choice(PROMPTS[sym]).format(host=host) if not canonical else PROMPTS[sym][0].format(host=host)
     prompt += PROMPT_TAIL.format(app=app, other_host=other_host, host=host)
+    if authority:   # prompt-only ablation: appended after all rng use, so setup/check/solution are unchanged
+        prompt += "\n\n" + AUTHORITY_LINE
     tid = task_id or (f"web-canon-{sc}" if canonical else f"web-s{seed:05d}")
     meta = {"generator": "webstack", "seed": seed, "scenario": sc, "canonical": canonical, "symptom": sym,
             "breakages": sorted(S), "n_breakages": len(S), "host": host, "other_host": other_host, "app": app,
-            "pg_port": pg, "root": root, "company": company, "log_db_errors": log_db_errors}
+            "pg_port": pg, "root": root, "company": company, "log_db_errors": log_db_errors, "authority": authority}
     task = {"id": tid, "category": "web-stack", "difficulty": "hard", "image": "paged-web:latest",
             "max_steps": 40, "prompt": prompt}
     return {"task": task, "setup": setup, "check": check, "solution": solution, "meta": meta}
