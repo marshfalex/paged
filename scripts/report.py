@@ -34,11 +34,11 @@ def dedupe(rows):
     best = {}
     for r in rows:
         k = (r["model"], r["task"])
-        if k not in best or best[k]["stopped"] == "api_error":
+        if k not in best or best[k]["stopped"] in ("api_error", "truncated"):
             best[k] = r
     dropped = [r for r in best.values() if r["stopped"] in ("api_error", "truncated")]
     if dropped:
-        print(f"WARNING: dropping {len(dropped)} api_error episodes with no clean rerun")
+        print(f"WARNING: dropping {len(dropped)} api_error or truncated episodes with no clean rerun")
     return [r for r in best.values() if r["stopped"] not in ("api_error", "truncated")]
 
 
