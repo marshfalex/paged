@@ -35,7 +35,36 @@ def run_episode(client, model, task, attempt):
     return row, trace
 
 
+SPEND = Path("results/spend.json")
+
+
+def _spend():
+    return json.loads(SPEND.read_text()) if SPEND.exists() else {"budget_usd": 5.0, "runs": []}
+
+
+def _estimate(model, n_episodes):
+    """USD estimate from this model's past per-episode cost; None if never run."""
+    runs = [r for r in _spend()["runs"] if r["model"] == model and r["episodes"]]
+    if not runs:
+        return None
+    per = sum(r["cost_usd"] for r in runs) / sum(r["episodes"] for r in runs)
+    return per * n_episodes
+
+
+def _record_spend(model, label, episodes, cost):
+    d = _spend()
+    d["runs"].append({"date": f"{datetime.now():%Y-%m-%d}", "label": label, "model": model,
+                      "episodes": episodes, "cost_usd": round(cost, 5)})
+    SPEND.parent.mkdir(parents=True, exist_ok=True)
+    SPEND.write_text(json.dumps(d, indent=2) + "\n")
+    total = sum(r["cost_usd"] for r in d["runs"])
+    print(f"Spend: this run ${cost:.4f} | total ${total:.4f} of ${d['budget_usd']:.2f} | left ${d['budget_usd'] - total:.4f}")
+
+
 def run(args):
+    paid = "openrouter.ai" in args.base_url
+    if paid and not args.max_cost:
+        raise SystemExit("refusing a paid run without --max-cost (see Budget rules in CLAUDE.md)")
     client = OpenAI(base_url=args.base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"))
     tasks = load_tasks(Path(args.tasks), args.only)
     out_dir = Path(args.out) / f"{datetime.now():%Y%m%d-%H%M%S}-{args.model.replace('/', '_').replace(':', '_')}"
@@ -64,6 +93,12 @@ def run(args):
               f"{row['seconds']}s ${row['cost']:.4f} ({row['stopped']})", flush=True)
 
     jobs = [(t, a) for t in tasks for a in range(args.attempts)]
+    if paid:
+        est = _estimate(args.model, len(jobs))
+        print(f"Estimate: {len(jobs)} episodes, " + (f"~${est:.3f}" if est is not None else "no history for this model")
+              + f" (cap ${args.max_cost})", flush=True)
+        if est is not None and est > args.max_cost and not args.force:
+            raise SystemExit("estimate exceeds --max-cost; lower the episode count or pass --force")
     with ThreadPoolExecutor(args.jobs) as ex:
         list(ex.map(one, jobs))
     n = len(results)
@@ -71,6 +106,8 @@ def run(args):
         k = sum(r["passed"] for r in results)
         print(f"\n{args.model}: {k}/{n} passed ({100*k/n:.0f}%)  cost ${spent:.4f}")
     print(f"Results and traces: {out_dir}")
+    if paid:
+        _record_spend(args.model, out_dir.name, n, spent)
 
 
 def _leak_probe(task) -> list[str]:
@@ -150,6 +187,7 @@ def main():
     r.add_argument("--out", default="runs")
     r.add_argument("--jobs", type=int, default=1, help="episodes in parallel")
     r.add_argument("--max-cost", type=float, default=0, help="stop starting episodes once this many USD are spent")
+    r.add_argument("--force", action="store_true", help="run even if the estimate exceeds --max-cost")
     r.set_defaults(func=run)
     v = sub.add_parser("verify", help="prove each task is broken after setup and fixed by solution.sh")
     v.add_argument("--tasks", default="tasks")

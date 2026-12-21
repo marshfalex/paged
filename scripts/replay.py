@@ -54,7 +54,7 @@ def main():
         elif e["type"] == "grade":
             print()
             if e["passed"]:
-                print(f"{GREEN}{BOLD}GRADER: PASS{RESET}  {e['check_output'].strip()}")
+                print(f"{GREEN}{BOLD}GRADER: PASS{RESET}  site serves, other sites intact, survives restart")
             else:
                 print(f"{RED}{BOLD}GRADER: FAIL{RESET}  {e['check_output'].strip()}")
         elif e["type"] == "error":

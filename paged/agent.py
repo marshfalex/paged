@@ -41,7 +41,7 @@ def _with_cache(model, messages):
     return out
 
 
-def _call(client, model, messages, retries=4):
+def _call(client, model, messages, retries=8):
     messages = _with_cache(model, messages)
     for i in range(retries + 1):
         try:
@@ -54,7 +54,13 @@ def _call(client, model, messages, retries=4):
         except (APIError, APIConnectionError, RateLimitError) as e:
             if i == retries or getattr(e, "status_code", 500) in (400, 401, 402, 403, 404):
                 raise
-            time.sleep(2 ** i * 2)
+            wait = min(60, 2 ** i * 2)
+            if isinstance(e, RateLimitError):  # per-minute limits: wait out the window
+                try:
+                    wait = max(wait, float(e.response.headers.get("retry-after", 0)), 20)
+                except (AttributeError, ValueError):
+                    wait = max(wait, 20)
+            time.sleep(wait)
 
 
 def _clean(msg) -> dict:

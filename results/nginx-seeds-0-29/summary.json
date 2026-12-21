@@ -1,0 +1,252 @@
+{
+  "qwen/qwen3-14b": {
+    "episodes": 30,
+    "passed": 1,
+    "pass_rate": 3.3333333333333335,
+    "avg_steps": 6.2,
+    "avg_steps_pass": 6.0,
+    "prompt_tokens": 216968,
+    "cached_tokens": 0,
+    "completion_tokens": 164328,
+    "cost_usd": 0.06547488,
+    "api_errors": 0,
+    "stopped": {
+      "done": 30
+    },
+    "by_type": {
+      "bad_user": [
+        0,
+        3
+      ],
+      "log_dir_unwritable": [
+        0,
+        6
+      ],
+      "missing_include": [
+        0,
+        7
+      ],
+      "missing_semicolon": [
+        0,
+        5
+      ],
+      "missing_ssl_cert": [
+        0,
+        1
+      ],
+      "port_conflict": [
+        0,
+        6
+      ],
+      "service_stopped": [
+        1,
+        10
+      ],
+      "site_disabled": [
+        0,
+        6
+      ],
+      "unclosed_brace": [
+        0,
+        4
+      ],
+      "unknown_directive": [
+        0,
+        6
+      ],
+      "upstream_port": [
+        0,
+        1
+      ],
+      "webroot_perms": [
+        0,
+        1
+      ],
+      "wrong_root": [
+        0,
+        3
+      ]
+    },
+    "by_n": {
+      "1": [
+        1,
+        10
+      ],
+      "2": [
+        0,
+        11
+      ],
+      "3": [
+        0,
+        9
+      ]
+    }
+  },
+  "qwen/qwen3.8-27b": {
+    "episodes": 30,
+    "passed": 30,
+    "pass_rate": 100.0,
+    "avg_steps": 11.833333333333334,
+    "avg_steps_pass": 11.833333333333334,
+    "prompt_tokens": 1620765,
+    "cached_tokens": 1263424,
+    "completion_tokens": 130716,
+    "cost_usd": 0.33114122,
+    "api_errors": 0,
+    "stopped": {
+      "done": 30
+    },
+    "by_type": {
+      "bad_user": [
+        3,
+        3
+      ],
+      "log_dir_unwritable": [
+        6,
+        6
+      ],
+      "missing_include": [
+        7,
+        7
+      ],
+      "missing_semicolon": [
+        5,
+        5
+      ],
+      "missing_ssl_cert": [
+        1,
+        1
+      ],
+      "port_conflict": [
+        6,
+        6
+      ],
+      "service_stopped": [
+        10,
+        10
+      ],
+      "site_disabled": [
+        6,
+        6
+      ],
+      "unclosed_brace": [
+        4,
+        4
+      ],
+      "unknown_directive": [
+        6,
+        6
+      ],
+      "upstream_port": [
+        1,
+        1
+      ],
+      "webroot_perms": [
+        1,
+        1
+      ],
+      "wrong_root": [
+        3,
+        3
+      ]
+    },
+    "by_n": {
+      "1": [
+        10,
+        10
+      ],
+      "2": [
+        11,
+        11
+      ],
+      "3": [
+        9,
+        9
+      ]
+    }
+  },
+  "anthropic/claude-haiku-5.5": {
+    "episodes": 30,
+    "passed": 30,
+    "pass_rate": 100.0,
+    "avg_steps": 7.533333333333333,
+    "avg_steps_pass": 7.533333333333333,
+    "prompt_tokens": 1041378,
+    "cached_tokens": 829690,
+    "completion_tokens": 110180,
+    "cost_usd": 0.0898351,
+    "api_errors": 0,
+    "stopped": {
+      "done": 27,
+      "no_tool_call": 3
+    },
+    "by_type": {
+      "bad_user": [
+        3,
+        3
+      ],
+      "log_dir_unwritable": [
+        6,
+        6
+      ],
+      "missing_include": [
+        7,
+        7
+      ],
+      "missing_semicolon": [
+        5,
+        5
+      ],
+      "missing_ssl_cert": [
+        1,
+        1
+      ],
+      "port_conflict": [
+        6,
+        6
+      ],
+      "service_stopped": [
+        10,
+        10
+      ],
+      "site_disabled": [
+        6,
+        6
+      ],
+      "unclosed_brace": [
+        4,
+        4
+      ],
+      "unknown_directive": [
+        6,
+        6
+      ],
+      "upstream_port": [
+        1,
+        1
+      ],
+      "webroot_perms": [
+        1,
+        1
+      ],
+      "wrong_root": [
+        3,
+        3
+      ]
+    },
+    "by_n": {
+      "1": [
+        10,
+        10
+      ],
+      "2": [
+        11,
+        11
+      ],
+      "3": [
+        9,
+        9
+      ]
+    }
+  }
+}

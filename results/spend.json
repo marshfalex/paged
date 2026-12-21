@@ -1,0 +1,62 @@
+{
+  "budget_usd": 5.0,
+  "note": "OpenRouter spend. Runs before tracking (smoke + pilot, 2026-12-21) are folded into one entry.",
+  "runs": [
+    {
+      "date": "2026-12-21",
+      "label": "smoke + pilot (untracked)",
+      "model": "mixed",
+      "episodes": 9,
+      "cost_usd": 0.0351
+    },
+    {
+      "date": "2026-12-21",
+      "label": "DONE A/B: replay step-1 context x10",
+      "model": "qwen/qwen3-14b-ab",
+      "episodes": 0,
+      "cost_usd": 0.0043
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-092113-qwen_qwen3-14b",
+      "model": "qwen/qwen3-14b",
+      "episodes": 3,
+      "cost_usd": 0.00556
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-094301-qwen_qwen3.8-27b",
+      "model": "qwen/qwen3.8-27b",
+      "episodes": 30,
+      "cost_usd": 0.33114
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-092531-qwen_qwen3-14b",
+      "model": "qwen/qwen3-14b",
+      "episodes": 30,
+      "cost_usd": 0.06547
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-094843-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 30,
+      "cost_usd": 0.08984
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-095103-anthropic_claude-sonnet-5.5",
+      "model": "anthropic/claude-sonnet-5.5",
+      "episodes": 15,
+      "cost_usd": 0.23916
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-095339-anthropic_claude-sonnet-5.5",
+      "model": "anthropic/claude-sonnet-5.5",
+      "episodes": 10,
+      "cost_usd": 0.27437
+    }
+  ]
+}

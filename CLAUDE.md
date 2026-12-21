@@ -42,9 +42,23 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
 - tasks/: 3 hand-written starters (nginx-down, disk-full, cron-backup), each with solution.sh
 - `paged gen nginx --seed 0 --count 200` writes to generated/ (gitignored, rebuild from seed)
 - `paged verify [--tasks DIR] --jobs 8`: setup -> check fails -> leak scan -> solution -> check passes
-- Status: 3/3 starters + 200/200 nginx seeds verified. No model run yet (needs OpenRouter key).
+- Status: 3/3 starters + 200/200 nginx seeds verified. First model run done (results/README.md):
+  seeds 0-29, qwen3-14b 1/30, qwen3.8-27b 30/30, haiku-5.5 30/30, sonnet-5.5 15/15 on 0-14.
+  nginx is saturated for 27B+; next generators must be harder.
+- scripts/report.py builds results/<name>/ (tables + chart.png); scripts/replay.py replays a trace for video
 
 Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`
+
+## Budget rules
+- Total OpenRouter budget is $5 (added 2026-12-21), meant to last weeks. Be cheap but effective.
+- Cumulative spend is tracked in results/spend.json (`paged run` appends to it). Report spend and
+  balance left at the end of every run.
+- Always pass --max-cost (`paged run` refuses OpenRouter runs without it). Never start a run without
+  a cost estimate first (`paged run` prints one from past per-episode cost in spend.json).
+- Dev and debugging: only qwen/qwen3-14b or anthropic/claude-haiku-5.5, max 5 seeds.
+- Sonnet/Opus only for final results meant to be posted, and only after cheap models confirm the
+  setup works.
+- Anything that doesn't need a model (generators, verify, docker, reports) costs $0, so prefer that work.
 
 ## Roadmap
 | Week | Build | Post |

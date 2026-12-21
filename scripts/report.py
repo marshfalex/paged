@@ -28,6 +28,20 @@ def load(dirs):
     return rows
 
 
+def dedupe(rows):
+    """One row per (model, task). An api_error episode is not a model result: a clean
+    rerun of the same seed replaces it, and leftover api_error rows are dropped."""
+    best = {}
+    for r in rows:
+        k = (r["model"], r["task"])
+        if k not in best or best[k]["stopped"] == "api_error":
+            best[k] = r
+    dropped = [r for r in best.values() if r["stopped"] == "api_error"]
+    if dropped:
+        print(f"WARNING: dropping {len(dropped)} api_error episodes with no clean rerun")
+    return [r for r in best.values() if r["stopped"] != "api_error"]
+
+
 def pct(rows):
     return 100 * sum(r["passed"] for r in rows) / len(rows) if rows else float("nan")
 
@@ -89,50 +103,35 @@ def chart(s, models, seeds, path):
     short = [m.split("/")[-1] for m in models]
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "text.color": INK,
                          "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2})
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 5.2), gridspec_kw={"width_ratios": [1, 1.25]})
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.6), sharey=True)
     fig.patch.set_facecolor("white")
-    # left: overall pass rate per model
-    y = range(len(models))[::-1]
-    rates = [s[m]["pass_rate"] for m in models]
-    a1.barh(list(y), rates, color=COLORS[:len(models)], height=0.55)
-    for yi, r, m in zip(y, rates, models):
-        a1.text(r + 1.5, yi, f"{r:.0f}%  ({s[m]['passed']}/{s[m]['episodes']}, ${s[m]['cost_usd']:.2f})",
-                va="center", fontsize=10.5, color=INK)
-    a1.set_yticks(list(y), short)
-    a1.set_xlim(0, 125)
-    a1.set_xticks([0, 25, 50, 75, 100])
-    a1.set_xlabel("pass rate (%)")
-    a1.set_title("Pass rate", loc="left", fontsize=13, fontweight="bold", pad=30)
-    # right: by number of breakages
-    ns = sorted({k for m in models for k in s[m]["by_n"]})
-    w = 0.8 / len(models)
-    for i, m in enumerate(models):
-        vals = [100 * s[m]["by_n"][n][0] / s[m]["by_n"][n][1] if n in s[m]["by_n"] else 0 for n in ns]
-        xs = [j + (i - (len(models) - 1) / 2) * w for j in range(len(ns))]
-        a2.bar(xs, vals, width=w - 0.03, color=COLORS[i], label=short[i])
-    counts = [max(s[m]["by_n"].get(n, [0, 0])[1] for m in models) for n in ns]
-    a2.set_xticks(range(len(ns)), [f"{n} breakage{'s' if n > 1 else ''}\n(n={c})" for n, c in zip(ns, counts)])
-    a2.set_ylim(0, 105)
-    a2.set_ylabel("pass rate (%)")
-    a2.set_title("Pass rate vs. stacked failures", loc="left", fontsize=13, fontweight="bold", pad=30)
-    a2.legend(frameon=False, fontsize=9.5, ncol=len(models), loc="lower left", bbox_to_anchor=(0, 1.0),
-              handlelength=1, columnspacing=1.2, borderaxespad=0.2)
-    for a in (a1, a2):
-        for sp in ("top", "right"):
-            a.spines[sp].set_visible(False)
-        for sp in ("left", "bottom"):
-            a.spines[sp].set_color(GRID)
-        a.tick_params(length=0)
-    a2.yaxis.grid(True, color=GRID, lw=0.8)
-    a1.xaxis.grid(True, color=GRID, lw=0.8)
-    a1.set_axisbelow(True); a2.set_axisbelow(True)
+    y = list(range(len(models)))[::-1]
+    colors = COLORS[:len(models)]
+    panels = [
+        ("Pass rate", [s[m]["pass_rate"] for m in models], lambda v, m: f"{v:.0f}%  ({s[m]['passed']}/{s[m]['episodes']})", 135),
+        ("Avg steps per episode", [s[m]["avg_steps"] for m in models], lambda v, m: f"{v:.1f}", None),
+        ("Cost per 100 episodes", [100 * s[m]["cost_usd"] / s[m]["episodes"] for m in models], lambda v, m: f"${v:.2f}", None),
+    ]
+    for ax, (title, vals, fmt, xmax) in zip(axes, panels):
+        ax.barh(y, vals, color=colors, height=0.55)
+        top = xmax or max(vals) * 1.35
+        for yi, v, m in zip(y, vals, models):
+            ax.text(v + top * 0.015, yi, fmt(v, m), va="center", fontsize=10.5, color=INK)
+        ax.set_xlim(0, top)
+        ax.set_title(title, loc="left", fontsize=12.5, fontweight="bold")
+        for sp in ("top", "right", "bottom"):
+            ax.spines[sp].set_visible(False)
+        ax.spines["left"].set_color(GRID)
+        ax.set_xticks([])
+        ax.tick_params(length=0)
+    axes[0].set_yticks(y, short)
     n_ep = s[models[0]]["episodes"]
-    fig.suptitle(f"Paged: AI agents on {n_ep} generated broken nginx servers", x=0.01, ha="left",
-                 fontsize=15, fontweight="bold")
-    fig.text(0.01, 0.005, f"nginx generator seeds {seeds}, 1-3 stacked faults each, graded on final box state "
-             "(site serves, others unharmed, survives restart). 1 attempt, 30 step cap.",
-             fontsize=9, color=INK2)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+    fig.suptitle(f"Paged: {len(models)} models on the same {n_ep} generated broken nginx servers",
+                 x=0.01, ha="left", fontsize=15, fontweight="bold")
+    fig.text(0.01, 0.01, f"nginx generator seeds {seeds}: 1-3 stacked faults each, distractor sites, decoy files. "
+             "Graded on final box state (site serves, other sites unharmed, survives restart). "
+             "1 attempt, 30 step cap, via OpenRouter.", fontsize=8.8, color=INK2)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
     fig.savefig(path, dpi=200)
 
 
@@ -142,17 +141,24 @@ def main():
     p.add_argument("--name", required=True)
     p.add_argument("--seeds", required=True, help="seed range label, e.g. 0-29")
     p.add_argument("--out", default="results")
+    p.add_argument("--models", nargs="*", help="only these models, in this order")
     a = p.parse_args()
-    rows = load(a.runs)
-    models = list(dict.fromkeys(r["model"] for r in rows))
+    all_rows = load(a.runs)
+    lo, hi = map(int, a.seeds.split("-"))
+    all_rows = [r for r in all_rows if lo <= r["seed"] <= hi and (not a.models or r["model"] in a.models)]
+    rows = dedupe(all_rows)
+    models = a.models or list(dict.fromkeys(r["model"] for r in rows))
     out = Path(a.out) / a.name
     (out / "traces").mkdir(parents=True, exist_ok=True)
-    for d in a.runs:
-        dst = out / "traces" / Path(d).name
-        if dst.exists():
-            shutil.rmtree(dst)
-        shutil.copytree(d, dst)
+    if (out / "traces").exists():
+        shutil.rmtree(out / "traces")
+    for r in all_rows:
+        dst = out / "traces" / r["run_dir"]
+        dst.mkdir(parents=True, exist_ok=True)
+        src = next(Path(d) for d in a.runs if Path(d).name == r["run_dir"])
+        shutil.copy(src / f"{r['task']}-{r['attempt']}.trace.jsonl", dst)
     (out / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    (out / "results_raw.jsonl").write_text("\n".join(json.dumps(r) for r in all_rows) + "\n")
     s = summarize(rows, models)
     (out / "summary.json").write_text(json.dumps(s, indent=2))
     md = markdown(s, models, a.seeds)
