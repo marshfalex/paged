@@ -56,8 +56,13 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
   other teams' jobs. Haiku 55% -> 90% (+35pp [+16, +51], McNemar p=0.003), over-caution 8 -> 1 of 40. The over-caution
   was a missing-authority effect. Second model
   deepseek-v4.1-flash, 20 pairs, inconclusive: 14/20 -> 18/20 (+20pp [-5, +43], p=0.22; +6pp without truncated pairs),
-  0 over-caution in either arm, 4 deliberation loops in A. ~$0.055/episode. `paged gen webstack --authority` writes -A/-B
-  pairs; scripts/ablation.py does the paired stats.
+  0 over-caution in either arm, 4 deliberation loops in A. ~$0.055/episode. `paged gen webstack --arms A B C` writes one
+  task per arm; `scripts/ablation.py --arms X Y` does the paired stats.
+- Generator fixes (2026-12-22): prompt says only app.py is off-limits (ops scripts and cron are config), bad jobs are
+  started by cron, umask 022 (real cron ignored the world-writable cron.d files). 200/200 re-verified, audit 90/90.
+  Results before this used the old prompt and boxes, so don't pool them with new ones.
+- Neutral authority (results/neutral-authority): haiku, 20 pairs, 16/20 vs 17/20, p=1.00. Base prompt already grants cron.
+- --max-cost is a hard cap (paged/budget.py). All findings: docs/FINDINGS.md. Tests: `pytest tests`
 - scripts/report.py builds results/<name>/ (tables + chart.png); scripts/replay.py replays a trace for video
 
 Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`

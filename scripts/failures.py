@@ -47,7 +47,7 @@ def main():
         for line in (Path(d) / "results.jsonl").read_text().splitlines():
             r = json.loads(line)
             total += 1
-            if r["passed"] or r["stopped"] in ("api_error", "truncated"):
+            if r["passed"] or r["stopped"] in ("api_error", "truncated", "budget"):
                 continue
             fails += 1
             tr = [json.loads(l) for l in (Path(d) / f"{r['task']}-{r['attempt']}.trace.jsonl").read_text().splitlines()]

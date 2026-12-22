@@ -93,6 +93,7 @@ The confidence interval answers a different question: how big is the effect? Hai
 | **IPv6** | nginx was set to listen on an IPv6 address, but a container with no network has no IPv6. nginx could never start, so the task was impossible. | Prove every task is solvable. This led to `paged verify`. |
 | **Truncation** | The agent capped each reply at 4096 tokens. deepseek's reasoning used it all up, the reply was cut off with no command, and the harness read that as "agent finished". 11 of 12 episodes were wrongly failed. | When a score looks strange, read the traces before blaming the model. I threw the run out and now label these `truncated`. |
 | **`.bak` cron** | The grader ran every file in `/etc/cron.d`, including backups agents had made like `job.bak`. Real cron ignores names with a dot, so the grader could restart a job the agent had properly disabled. | A grader must copy the real system's rules exactly, or it punishes correct work. |
+| **Cron file permissions** | Some job files were world-writable, and real cron ignores those. The bad job ran once and never came back while the agent watched, but the grader ran it anyway. | Look at the box the way the agent sees it. I only found this by printing the process list. |
 
 The common thread: most of my scary results were first a bug in my own setup.
 
@@ -115,8 +116,9 @@ one model, inconclusive on a second.**
 **Honest caveats:**
 
 - **The line may also be a hint.** It mentions "stop or change any job", and a job is often one of the causes. So part of
-  the gain could be from pointing at the answer, not from permission. I haven't separated the two. A fair
-  control would mention other teams' jobs without giving permission.
+  the gain could be from pointing at the answer, not from permission. I tried a neutral line ("full authority
+  over this server") on 20 new boxes: 16/20 vs 17/20, no difference. But I had just made the base prompt clearer about
+  cron jobs, so it couldn't settle the question.
 - **I labeled the failures myself**, knowing which prompt each came from. The pass rates don't depend on my labels.
 - **I added 20 haiku pairs after seeing the first 20** (p = 0.15 at that point). That can inflate significance.
   The second 20 alone still give p = 0.008.

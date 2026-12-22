@@ -7,6 +7,7 @@ import json
 import time
 from openai import OpenAI, APIError, APIConnectionError, RateLimitError
 
+from .budget import CHARS_PER_TOKEN, BudgetStop
 from .sandbox import Sandbox
 
 SYSTEM = """You are an on-call Linux engineer with root access to a production server.
@@ -45,17 +46,25 @@ def _with_cache(model, messages):
     return out
 
 
-def _call(client, model, messages, retries=8):
+def _call(client, model, messages, retries=8, money=None):
     messages = _with_cache(model, messages)
+    size = len(json.dumps(messages, ensure_ascii=False)) + len(json.dumps(TOOLS))
     for i in range(retries + 1):
+        if money:
+            money.before_call(size / CHARS_PER_TOKEN + 1000, MAX_TOKENS)
         try:
             resp = client.chat.completions.create(
                 model=model, messages=messages, tools=TOOLS, max_tokens=MAX_TOKENS,
                 extra_body={"usage": {"include": True}})  # OpenRouter: report cost
             if not resp.choices:
                 raise APIError("empty choices", request=None, body=None)
+            if money:
+                cost = (resp.usage.model_extra or {}).get("cost") if resp.usage else None
+                money.after_call(None if cost is None else float(cost))
             return resp
         except (APIError, APIConnectionError, RateLimitError) as e:
+            if money:   # a 4xx is never billed; a dropped connection or 5xx might be
+                money.after_call(0.0 if 400 <= (getattr(e, "status_code", None) or 0) < 500 else None)
             if i == retries or getattr(e, "status_code", 500) in (400, 401, 402, 403, 404):
                 raise
             wait = min(60, 2 ** i * 2)
@@ -77,14 +86,18 @@ def _clean(msg) -> dict:
     return d
 
 
-def run_agent(client: OpenAI, model: str, prompt: str, box: Sandbox, max_steps: int, trace: list) -> dict:
+def run_agent(client: OpenAI, model: str, prompt: str, box: Sandbox, max_steps: int, trace: list,
+              money=None) -> dict:
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost": 0.0, "cached_tokens": 0, "tool_calls": 0}
     trace.append({"type": "prompt", "system": SYSTEM, "prompt": prompt})
     for step in range(max_steps):
         t0 = time.time()
         try:
-            resp = _call(client, model, messages)
+            resp = _call(client, model, messages, money=money)
+        except BudgetStop as e:
+            trace.append({"step": step, "type": "error", "error": f"budget: {e}"})
+            return {"stopped": "budget", "steps": step, **usage}
         except Exception as e:  # noqa: BLE001 - record and stop this episode
             trace.append({"step": step, "type": "error", "error": repr(e)[:500]})
             return {"stopped": "api_error", "steps": step, **usage}

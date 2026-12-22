@@ -27,9 +27,10 @@ class Sandbox:
         return self
 
     def exec(self, script: str, timeout: int = 60, max_chars: int = 8000) -> ExecResult:
+        # `docker exec` can inherit umask 0 from the daemon. Then every file is world-writable, and cron ignores those.
         try:
             p = subprocess.run(
-                ["docker", "exec", "-i", self.name, "bash", "-s"],
+                ["docker", "exec", "-i", self.name, "bash", "-c", "umask 022; exec bash -s"],
                 input=script, capture_output=True, text=True, timeout=timeout,
             )
         except subprocess.TimeoutExpired:

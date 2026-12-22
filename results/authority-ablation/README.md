@@ -90,6 +90,12 @@ script counts as application code, and never fixed the third. From one reply, in
 An earlier deepseek run was discarded (4096-token cap cut 11 of 12 episodes off mid-reasoning, $0.291).
 Files: `deepseek/`. Rerun the stats with `scripts/ablation.py --truncated fail` or `--truncated exclude`.
 
+## Setup bug found afterwards
+
+On boxes with jobs in /etc/cron.d, the files were world-writable and real cron ignored them, so a killed job didn't come
+back until grading. Unaffected boxes only: haiku 15/29 vs 27/29 (+41pp [+19, +59], p = 0.002), deepseek 12/17 vs 15/17
+(p = 0.38). These runs used the generator as of commit 554b746; it has since been fixed.
+
 ## The 64 earlier failures, hand-labeled
 
 See `hand_labels.md` and `hand_labels.csv`. Over-caution: 33/64 by hand vs 31 by keyword
