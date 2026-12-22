@@ -37,7 +37,7 @@ def main():
     for d in a.runs:
         for line in (Path(d) / "results.jsonl").read_text().splitlines():
             r = json.loads(line)
-            if r["stopped"] == "api_error":
+            if r["stopped"] in ("api_error", "truncated"):
                 continue
             seed, arm = r["task"].rsplit("-", 1)
             res[(seed, arm)] = bool(r["passed"])

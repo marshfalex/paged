@@ -134,6 +134,20 @@
       "model": "anthropic/claude-haiku-5.5",
       "episodes": 40,
       "cost_usd": 0.46637
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-214907-deepseek_deepseek-v4.1-flash (INVALID: 4096-token cap truncated turns; stopped at 12 episodes, incl. in-flight)",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "episodes": 12,
+      "cost_usd": 0.29105
+    },
+    {
+      "date": "2026-12-21",
+      "label": "20261221-215656-deepseek_deepseek-v4.1-flash",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "episodes": 2,
+      "cost_usd": 0.06943
     }
   ]
 }

@@ -28,6 +28,10 @@ TOOLS = [{
 }]
 
 
+# Per-turn output cap. Reasoning counts against it: at 4096, deepseek-v4.1-flash was cut off mid-thought.
+MAX_TOKENS = 16384
+
+
 def _with_cache(model, messages):
     """Anthropic via OpenRouter only caches with explicit breakpoints: mark the system
     prompt and the newest message so each step re-reads the transcript from cache."""
@@ -46,7 +50,7 @@ def _call(client, model, messages, retries=8):
     for i in range(retries + 1):
         try:
             resp = client.chat.completions.create(
-                model=model, messages=messages, tools=TOOLS, max_tokens=4096,
+                model=model, messages=messages, tools=TOOLS, max_tokens=MAX_TOKENS,
                 extra_body={"usage": {"include": True}})  # OpenRouter: report cost
             if not resp.choices:
                 raise APIError("empty choices", request=None, body=None)
@@ -98,6 +102,9 @@ def run_agent(client: OpenAI, model: str, prompt: str, box: Sandbox, max_steps: 
                       "tool_calls": [tc.function.arguments for tc in (msg.tool_calls or [])],
                       "finish_reason": resp.choices[0].finish_reason,
                       "latency_s": round(time.time() - t0, 2)})
+        if not msg.tool_calls and resp.choices[0].finish_reason == "length":
+            # cut off by our cap, not a decision to stop: never score this as the agent finishing
+            return {"stopped": "truncated", "steps": step + 1, **usage}
         if not msg.tool_calls:
             return {"stopped": "done" if "DONE" in (msg.content or "") else "no_tool_call",
                     "steps": step + 1, **usage}
