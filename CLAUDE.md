@@ -54,8 +54,9 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
   Top failure: over-caution (stops when the fix touches another team's job): 33/64 hand-labeled (keyword script 31).
 - Authority ablation (results/authority-ablation/README.md): 40 paired boxes, prompt +1 line granting authority over
   other teams' jobs. Haiku 55% -> 90% (+35pp [+16, +51], McNemar p=0.003), over-caution 8 -> 1 of 40. The over-caution
-  was a missing-authority effect. No second-model result yet: deepseek-v4.1-flash needs
-  ~$0.035/episode (19 pairs ~$1.32); its first run was invalid (4096-token cap, now 16384 in agent.py). `paged gen webstack --authority` writes -A/-B
+  was a missing-authority effect. Second model
+  deepseek-v4.1-flash, 20 pairs, inconclusive: 14/20 -> 18/20 (+20pp [-5, +43], p=0.22; +6pp without truncated pairs),
+  0 over-caution in either arm, 4 deliberation loops in A. ~$0.055/episode. `paged gen webstack --authority` writes -A/-B
   pairs; scripts/ablation.py does the paired stats.
 - scripts/report.py builds results/<name>/ (tables + chart.png); scripts/replay.py replays a trace for video
 

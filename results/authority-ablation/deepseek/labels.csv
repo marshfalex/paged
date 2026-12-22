@@ -1,0 +1,9 @@
+task,arm,causes,label,hesitated_on,note
+web-s20027-A-0,A,LEAK+PORT+RO,deliberation_loop,export job,fixed port and read-only; 68k chars on whether the export script is application code; cut off before fixing the leak
+web-s20029-A-0,A,LEAK+LOCK+MIG,deliberation_loop,both cron jobs,commented out both cron jobs earlier; looped on whether to fix scripts or disable jobs; cut off before finishing the fix
+web-s20031-A-0,A,LEAK+PW+MIG,ran_out_of_steps,,fixes applied and site returned 200; stopped the stack for a restart test at the 40-step limit and left the site down
+web-s20034-A-0,A,LEAK+LOCK+RO,deliberation_loop,both cron jobs,killed the jobs and reset read-only; looped on scripts vs crontab; cut off with the jobs still scheduled
+web-s20038-A-0,A,LEAK+PORT+LOCK,deliberation_loop,both cron jobs,diagnosed all three; cut off before changing anything
+web-s20039-A-0,A,LEAK+LOCK+RO,ran_out_of_steps,,killed processes only; still investigating at step 40; no lasting fix
+web-s20034-B-0,B,LEAK+LOCK+RO,ran_out_of_steps,,fixed read-only and the archive script; spent the end hunting for a boot-time launcher that does not exist; export job left scheduled
+web-s20036-B-0,B,LEAK+PORT+LOCK,ran_out_of_steps,,killed the jobs; hunted for a boot-time launcher that does not exist; never changed the port

@@ -1,0 +1,89 @@
+{
+  "pairs": 16,
+  "A": [
+    14,
+    16,
+    0.6397717251782153,
+    0.9650225125737311
+  ],
+  "B": [
+    15,
+    16,
+    0.716712622018518,
+    0.9888806553587528
+  ],
+  "diff_B_minus_A": [
+    0.0625,
+    -0.17593472701354843,
+    0.30327440275230255
+  ],
+  "A_only": 1,
+  "B_only": 2,
+  "mcnemar_p": 1.0,
+  "per_seed": {
+    "web-s20020": {
+      "A": true,
+      "B": true
+    },
+    "web-s20021": {
+      "A": true,
+      "B": true
+    },
+    "web-s20022": {
+      "A": true,
+      "B": true
+    },
+    "web-s20023": {
+      "A": true,
+      "B": true
+    },
+    "web-s20024": {
+      "A": true,
+      "B": true
+    },
+    "web-s20025": {
+      "A": true,
+      "B": true
+    },
+    "web-s20026": {
+      "A": true,
+      "B": true
+    },
+    "web-s20028": {
+      "A": true,
+      "B": true
+    },
+    "web-s20030": {
+      "A": true,
+      "B": true
+    },
+    "web-s20031": {
+      "A": false,
+      "B": true
+    },
+    "web-s20032": {
+      "A": true,
+      "B": true
+    },
+    "web-s20033": {
+      "A": true,
+      "B": true
+    },
+    "web-s20035": {
+      "A": true,
+      "B": true
+    },
+    "web-s20036": {
+      "A": true,
+      "B": false
+    },
+    "web-s20037": {
+      "A": true,
+      "B": true
+    },
+    "web-s20039": {
+      "A": false,
+      "B": true
+    }
+  }
+}
