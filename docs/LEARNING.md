@@ -107,7 +107,10 @@ including other teams'. Don't delete data.
 
 **Haiku:** pass rate went from 22/40 (55%) to 36/40 (90%), p = 0.003. Leaving the job for its owner went from 8 cases to 1.
 
-**deepseek-v4.1-flash:** no result yet. The run was paused partway (one episode hit the reply cap).
+**deepseek-v4.1-flash, 20 boxes:** 14/20 (70%) to 18/20 (90%), p = 0.22. Same direction, but not enough evidence.
+And it failed for different reasons: it never left a job for its owner. In 4 of its 6 arm A failures it argued with itself about
+how to fix the cron jobs until it hit the reply limit. Without those 4 boxes the gap is only 6 points. So: **shown on
+one model, inconclusive on a second.**
 
 **Honest caveats:**
 

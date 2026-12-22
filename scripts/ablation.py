@@ -30,6 +30,8 @@ def mcnemar_exact(b, c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+")
+    ap.add_argument("--truncated", choices=["fail", "exclude"], default="exclude",
+                    help="an episode cut off by the output cap: score as graded (a failure), or drop its pair")
     ap.add_argument("--labels")
     ap.add_argument("--out")
     a = ap.parse_args()
@@ -37,7 +39,7 @@ def main():
     for d in a.runs:
         for line in (Path(d) / "results.jsonl").read_text().splitlines():
             r = json.loads(line)
-            if r["stopped"] in ("api_error", "truncated"):
+            if r["stopped"] == "api_error" or (r["stopped"] == "truncated" and a.truncated == "exclude"):
                 continue
             seed, arm = r["task"].rsplit("-", 1)
             res[(seed, arm)] = bool(r["passed"])
