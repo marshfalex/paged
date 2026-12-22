@@ -107,7 +107,7 @@ including other teams'. Don't delete data.
 
 **Haiku:** pass rate went from 22/40 (55%) to 36/40 (90%), p = 0.003. Leaving the job for its owner went from 8 cases to 1.
 
-**deepseek-v4.1-flash:** run in progress, result to be added.
+**deepseek-v4.1-flash:** no result yet. The run was paused partway (one episode hit the reply cap).
 
 **Honest caveats:**
 
