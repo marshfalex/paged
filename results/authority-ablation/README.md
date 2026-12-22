@@ -23,7 +23,7 @@ to touch another team's job?
 | A (current prompt) | 22/40 | 55% | [40%, 69%] |
 | B (+ authority line) | 36/40 | 90% | [77%, 96%] |
 
-- B - A: +35pp, 95% CI [+16, +51] (Newcombe, unpaired, so conservative for paired data).
+- B - A: +35pp, 95% CI [+16, +51] (Newcombe, treats the arms as independent; a paired Wald interval gives [+16, +54]).
 - Paired: 17 seeds pass only with B, 3 pass only with A. Exact McNemar p = 0.003.
 - Batch 1 alone: 11/20 vs 17/20 (p = 0.15). Batch 2 alone: 11/20 vs 19/20 (8 vs 0 discordant, p = 0.008).
 - Archive cron job (lock cause) disabled: A 16/23, B 23/23 of the episodes that had it.

@@ -3,7 +3,7 @@
 python scripts/ablation.py <run dir> [...] [--labels hand_labels.csv] [--out results/authority-ablation]
 
 Tasks are named web-sNNNNN-A / -B (same box, A = base prompt, B = + one prompt line).
-Reports pass rate per arm (Wilson 95% CI), B - A (Newcombe CI, treats arms as independent, conservative),
+Reports pass rate per arm (Wilson 95% CI), B - A (Newcombe CI, treats arms as independent),
 and an exact McNemar test on the discordant pairs. With --labels, also counts failure labels per arm.
 """
 import argparse

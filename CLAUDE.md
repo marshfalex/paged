@@ -62,7 +62,7 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
 Run: `docker build -t paged-base:latest . && pip install -e . && paged run --model qwen3:8b`
 
 ## Budget rules
-- Total OpenRouter budget is $5 (added 2026-12-21), meant to last weeks. Be cheap but effective.
+- Total OpenRouter budget is $10 ($5 added 2026-12-21, $5 more 2026-12-22), meant to last weeks. Be cheap but effective.
 - Cumulative spend is tracked in results/spend.json (`paged run` appends to it). Report spend and
   balance left at the end of every run.
 - Always pass --max-cost (`paged run` refuses OpenRouter runs without it). Never start a run without
