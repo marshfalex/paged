@@ -46,7 +46,7 @@ def load(dirs):
         for line in (Path(d) / "results.jsonl").read_text().splitlines():
             if line.strip():
                 r = json.loads(line)
-                if r["stopped"] in ("api_error", "truncated"):
+                if r["stopped"] in ("api_error", "truncated", "budget"):
                     continue
                 r["scenario"] = "+".join(sorted(r["breakages"]))
                 r["canonical"] = r["task"].startswith("web-canon-")

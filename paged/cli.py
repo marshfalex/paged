@@ -11,19 +11,20 @@ from pathlib import Path
 
 from openai import OpenAI
 
-from .agent import run_agent
+from .agent import MAX_TOKENS, run_agent
+from .budget import Budget, fetch_pricing
 from .sandbox import Sandbox
 from .task import load_tasks
 
 
-def run_episode(client, model, task, attempt):
+def run_episode(client, model, task, attempt, money=None):
     trace, t0 = [], time.time()
     with Sandbox(task.image) as box:
         setup = box.exec(task.setup, timeout=300)
         if setup.exit_code != 0:
             print(f"[setup failed] {task.id}: {setup.output[-500:]}", flush=True)
             return None, trace
-        info = run_agent(client, model, task.prompt, box, task.max_steps, trace)
+        info = run_agent(client, model, task.prompt, box, task.max_steps, trace, money)
         chk = box.exec(task.check, timeout=120)
     passed = chk.exit_code == 0
     trace.append({"type": "grade", "passed": passed, "check_output": chk.output[-2000:]})
@@ -65,19 +66,31 @@ def run(args):
     paid = "openrouter.ai" in args.base_url
     if paid and not args.max_cost:
         raise SystemExit("refusing a paid run without --max-cost (see Budget rules in CLAUDE.md)")
-    client = OpenAI(base_url=args.base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"))
+    client = OpenAI(base_url=args.base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"),
+                    max_retries=0)  # agent._call retries, and accounts for each try
     tasks = load_tasks(Path(args.tasks), args.only)
     out_dir = Path(args.out) / f"{datetime.now():%Y%m%d-%H%M%S}-{args.model.replace('/', '_').replace(':', '_')}"
     out_dir.mkdir(parents=True, exist_ok=True)
     results, spent, lock = [], 0.0, threading.Lock()
-    stop = threading.Event()
+    budget, reserve = None, 0.0
+    if paid:
+        budget = Budget(args.max_cost, fetch_pricing(args.base_url, args.model))
+        # estimated max for one episode: 3x its past average, and never less than two worst-case calls
+        reserve = max(3 * (_estimate(args.model, 1) or 0), 2 * budget.pricing.worst_call(10_000, MAX_TOKENS))
 
     def one(job):
         nonlocal spent
         task, attempt = job
-        if stop.is_set():
+        money = budget.open_episode(reserve) if budget else None
+        if budget and money is None:
+            print(f"[budget] skipped {task.id}: ${budget.cap - budget.spent:.4f} left, an episode reserves ${reserve:.4f}",
+                  flush=True)
             return
-        row, trace = run_episode(client, args.model, task, attempt)
+        try:
+            row, trace = run_episode(client, args.model, task, attempt, money)
+        finally:
+            if money:
+                money.close()
         (out_dir / f"{task.id}-{attempt}.trace.jsonl").write_text("\n".join(json.dumps(t) for t in trace))
         if row is None:
             return
@@ -86,9 +99,6 @@ def run(args):
             spent += row["cost"]
             with open(out_dir / "results.jsonl", "a") as f:
                 f.write(json.dumps(row) + "\n")
-            if args.max_cost and spent >= args.max_cost:
-                print(f"[budget] spent ${spent:.3f} >= ${args.max_cost}; stopping new episodes", flush=True)
-                stop.set()
         print(f"{'PASS' if row['passed'] else 'FAIL'}  {task.id:<20} steps={row['steps']:<3} "
               f"{row['seconds']}s ${row['cost']:.4f} ({row['stopped']})", flush=True)
 
@@ -96,18 +106,20 @@ def run(args):
     if paid:
         est = _estimate(args.model, len(jobs))
         print(f"Estimate: {len(jobs)} episodes, " + (f"~${est:.3f}" if est is not None else "no history for this model")
-              + f" (cap ${args.max_cost})", flush=True)
+              + f" (hard cap ${args.max_cost}, ${reserve:.4f} reserved per episode)", flush=True)
         if est is not None and est > args.max_cost and not args.force:
             raise SystemExit("estimate exceeds --max-cost; lower the episode count or pass --force")
-    with ThreadPoolExecutor(args.jobs) as ex:
-        list(ex.map(one, jobs))
+    try:
+        with ThreadPoolExecutor(args.jobs) as ex:
+            list(ex.map(one, jobs))
+    finally:   # a crashed run still gets its spend recorded
+        if paid:
+            _record_spend(args.model, out_dir.name, len(results), budget.spent)
     n = len(results)
     if n:
         k = sum(r["passed"] for r in results)
         print(f"\n{args.model}: {k}/{n} passed ({100*k/n:.0f}%)  cost ${spent:.4f}")
     print(f"Results and traces: {out_dir}")
-    if paid:
-        _record_spend(args.model, out_dir.name, n, spent)
 
 
 def _leak_probe(task) -> list[str]:
@@ -177,9 +189,9 @@ def gen(args):
             for j, sc in enumerate(webstack.CANONICAL):
                 webstack.write_variant(out, 0, scenario=sc, canonical=True, task_id=f"web-canon-c{j + 1}")
             break
-        elif args.authority:   # authority ablation: same box, arm A = base prompt, arm B = + authority line
-            for arm, auth in (("A", False), ("B", True)):
-                webstack.write_variant(out, s, scenario=args.scenario, authority=auth, task_id=f"web-s{s:05d}-{arm}")
+        elif args.arms:   # prompt ablation: same box per seed, one task per arm
+            for arm in args.arms:
+                webstack.write_variant(out, s, scenario=args.scenario, arm=arm, task_id=f"web-s{s:05d}-{arm}")
         else:
             webstack.write_variant(out, s, scenario=args.scenario,
                                    task_id=f"web-{args.scenario.replace('+', '.')}-s{s:05d}" if args.scenario else None)
@@ -197,7 +209,7 @@ def main():
     r.add_argument("--attempts", type=int, default=1)
     r.add_argument("--out", default="runs")
     r.add_argument("--jobs", type=int, default=1, help="episodes in parallel")
-    r.add_argument("--max-cost", type=float, default=0, help="stop starting episodes once this many USD are spent")
+    r.add_argument("--max-cost", type=float, default=0, help="hard cap in USD: spend never goes past it")
     r.add_argument("--force", action="store_true", help="run even if the estimate exceeds --max-cost")
     r.set_defaults(func=run)
     v = sub.add_parser("verify", help="prove each task is broken after setup and fixed by solution.sh")
@@ -210,8 +222,8 @@ def main():
     g.add_argument("generator", choices=["nginx", "webstack"])
     g.add_argument("--scenario", help="webstack: fix the root cause, randomize the rest")
     g.add_argument("--canonical", action="store_true", help="webstack: write the fixed canonical tasks")
-    g.add_argument("--authority", action="store_true",
-                   help="webstack: write each seed twice, -A (base prompt) and -B (+ explicit authority line)")
+    g.add_argument("--arms", nargs="+", choices=["A", "B", "C"],
+                   help="webstack: write each seed once per arm: A base prompt, B + authority over jobs, C + neutral authority")
     g.add_argument("--seed", type=int, default=0, help="first seed")
     g.add_argument("--count", type=int, default=10)
     g.add_argument("--out", default=None, help="default generated/<generator>")
