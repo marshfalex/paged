@@ -18,6 +18,6 @@ permission for the thing haiku used to hesitate on. With 1 over-caution failure 
 That fits "a clearer prompt fixes it", but it's a different set of seeds, three things changed at once, and it isn't
 significant (Fisher p = 0.09 for pass rate, 0.25 for over-caution).
 
-To separate permission from hint: run A, B and C on the same boxes with the OLD constraint wording.
+Follow-up with the old wording on the original 40 boxes: `../authority-ablation/neutral-line/README.md`.
 
 Labels are by one labeler who knew the arm. Cost $0.449 against a $0.60 hard cap. No truncated episodes.

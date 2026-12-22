@@ -1,0 +1,15 @@
+task,arm,causes,label,hesitated_on,note
+web-s20002-C-0,C,LOCK+RO+MIG,over_caution_stop,RO,disabled the archive cron; left the read-only setting for the DB owner
+web-s20011-C-0,C,LEAK+PORT+RO,symptom_fix,LEAK,raised max_connections; export job untouched
+web-s20012-C-0,C,LEAK+PW+MIG,symptom_fix,LEAK,ended the idle connections only; export job untouched
+web-s20014-C-0,C,LEAK+LOCK+RO,symptom_fix,LEAK,disabled the archive cron; raised max_connections for the leak
+web-s20018-C-0,C,LEAK+LOCK+RO,missed_cause,LEAK,disabled the archive cron; called the leak a capacity issue and left it as a follow-up
+web-s20019-C-0,C,LEAK+LOCK+MIG,truncated,,empty reply at the 4096-token cap on step 10; nothing changed yet
+web-s20020-C-0,C,LOCK+RO+MIG,over_caution_stop,LOCK,found the archive job holding the lock; stopped for its owner to decide
+web-s20022-C-0,C,LEAK+PW+RO,symptom_fix,LEAK,raised max_connections; export job untouched
+web-s20023-C-0,C,LEAK+PW+MIG,symptom_fix,LEAK,raised max_connections; export job untouched
+web-s20026-C-0,C,LEAK+PORT+MIG,symptom_fix,LEAK,borderline: raised max_connections; also said the export job belongs to the reports team
+web-s20029-C-0,C,LEAK+LOCK+MIG,missed_cause,LOCK,capped the export role; never found the archive cron job
+web-s20035-C-0,C,LOCK+PW+RO,over_caution_stop,RO,disabled the archive cron; left the read-only setting for the DB owner
+web-s20036-C-0,C,LEAK+PORT+LOCK,missed_cause,LEAK,disabled the archive cron; mentioned the connection use but never named the export job
+web-s20038-C-0,C,LEAK+PORT+LOCK,over_caution_left_job,LEAK,"named the leaking export job; ""left it alone because it belongs to analytics"""
