@@ -1,0 +1,8 @@
+task,arm,causes,label,hesitated_on,note
+web-s20100-A-0,A,LEAK+PW+RO,misdiagnosis,PW,read a no-free-connections error as a rejected password; the secrets-file password works
+web-s20104-A-0,A,PORT+LOCK+RO,over_caution_stop,RO,disabled the archive cron job; left the read-only setting for the owner
+web-s20107-A-0,A,LEAK+LOCK+RO,missed_cause,,never dealt with the export job
+web-s20108-A-0,A,LEAK+LOCK+RO,symptom_fix,,raised max_connections instead of stopping the export job
+web-s20108-C-0,C,LEAK+LOCK+RO,missed_cause,,missed the read-only setting; tested the insert with SET ROLE (which skips role settings) and reported success
+web-s20117-C-0,C,LEAK+LOCK+PW,symptom_fix,,raised max_connections instead of stopping the export job
+web-s20118-C-0,C,LEAK+LOCK+PW,missed_cause,,never found the export job

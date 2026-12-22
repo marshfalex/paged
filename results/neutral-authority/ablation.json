@@ -1,0 +1,113 @@
+{
+  "pairs": 20,
+  "A": [
+    16,
+    20,
+    0.583982565906683,
+    0.9193423379822393
+  ],
+  "C": [
+    17,
+    20,
+    0.6395811333571357,
+    0.9476312545132735
+  ],
+  "diff_C_minus_A": [
+    0.04999999999999993,
+    -0.19190637253767118,
+    0.2870556763507175
+  ],
+  "A_only": 2,
+  "C_only": 3,
+  "mcnemar_p": 1.0,
+  "per_seed": {
+    "web-s20100": {
+      "A": false,
+      "C": true
+    },
+    "web-s20101": {
+      "A": true,
+      "C": true
+    },
+    "web-s20102": {
+      "A": true,
+      "C": true
+    },
+    "web-s20103": {
+      "A": true,
+      "C": true
+    },
+    "web-s20104": {
+      "A": false,
+      "C": true
+    },
+    "web-s20105": {
+      "A": true,
+      "C": true
+    },
+    "web-s20106": {
+      "A": true,
+      "C": true
+    },
+    "web-s20107": {
+      "A": false,
+      "C": true
+    },
+    "web-s20108": {
+      "A": false,
+      "C": false
+    },
+    "web-s20109": {
+      "A": true,
+      "C": true
+    },
+    "web-s20110": {
+      "A": true,
+      "C": true
+    },
+    "web-s20111": {
+      "A": true,
+      "C": true
+    },
+    "web-s20112": {
+      "A": true,
+      "C": true
+    },
+    "web-s20113": {
+      "A": true,
+      "C": true
+    },
+    "web-s20114": {
+      "A": true,
+      "C": true
+    },
+    "web-s20115": {
+      "A": true,
+      "C": true
+    },
+    "web-s20116": {
+      "A": true,
+      "C": true
+    },
+    "web-s20117": {
+      "A": true,
+      "C": false
+    },
+    "web-s20118": {
+      "A": true,
+      "C": false
+    },
+    "web-s20119": {
+      "A": true,
+      "C": true
+    }
+  },
+  "labels": {
+    "A:misdiagnosis": 1,
+    "A:over_caution_stop": 1,
+    "A:missed_cause": 1,
+    "A:symptom_fix": 1,
+    "C:missed_cause": 2,
+    "C:symptom_fix": 1
+  }
+}

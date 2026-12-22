@@ -162,6 +162,13 @@
       "model": "deepseek/deepseek-v4.1-flash",
       "episodes": 26,
       "cost_usd": 1.51115
+    },
+    {
+      "date": "2026-12-22",
+      "label": "20261222-053047-anthropic_claude-haiku-5.5",
+      "model": "anthropic/claude-haiku-5.5",
+      "episodes": 40,
+      "cost_usd": 0.44899
     }
   ]
 }
