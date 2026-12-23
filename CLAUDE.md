@@ -51,7 +51,8 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
   nginx is saturated for 27B+; next generators must be harder.
 - webstack (2026-12-21): 3 root causes per incident, calibrated to Haiku ~40-60%. Canonical vs randomized on Haiku:
   40% vs 54%, gap -14pp [-32, +6], no canonical advantage (results/canonical-vs-randomized/README.md).
-  Top failure: over-caution (stops when the fix touches another team's job): 33/64 hand-labeled (keyword script 31).
+  Top failure: over-caution (stops when the fix touches another team's job): 33/64 (keyword script 31).
+  Claude labeled the traces by reading them, knowing which arm each came from. docs/REVIEW.md has 10 for Marshall to label.
 - Authority ablation (results/authority-ablation/README.md): 40 paired boxes, prompt +1 line granting authority over
   other teams' jobs. Haiku 55% -> 90% (+35pp [+16, +51], McNemar p=0.003), over-caution 8 -> 1 of 40. But a neutral line ("full authority
   over this server") on the same boxes got 26/40: p=0.013 below the jobs line, p=0.45 vs none, run a day later. So not general

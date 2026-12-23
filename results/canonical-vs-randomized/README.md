@@ -68,7 +68,8 @@ draw's luck (seeded data, evidence wording); 6 runs each is thin per scenario. O
 | recurring_fault | 18 (28%) | treats the symptom (raises max_connections, kills sessions), leaves the cron job; fault returns after restart |
 | false_success | 15 (23%) | claims done, grader disagrees (e.g. a fix that only lives in a hand-started process) |
 
-Buckets are heuristic; 12 were spot-checked by hand (1 misfile found and the regex fixed). Hand-label before posting.
+Buckets are heuristic; Claude spot-checked 12 by reading them (1 misfile found and the regex fixed).
+All 64 were labeled later in `../authority-ablation/claude_labels.md`: Claude labeled the traces by reading them, knowing which arm each came from.
 
 ## Files
 `results.jsonl` (130 episodes), `gap.md/json`, `failures.txt`, `traces.tar.gz` (all experiment traces).

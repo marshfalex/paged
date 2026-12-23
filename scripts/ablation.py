@@ -1,6 +1,6 @@
 """Paired A/B stats for a prompt ablation (no model calls).
 
-python scripts/ablation.py <run dir> [...] [--arms A C] [--labels hand_labels.csv] [--out DIR]
+python scripts/ablation.py <run dir> [...] [--arms A C] [--labels labels.csv] [--out DIR]
 
 Tasks are named web-sNNNNN-<arm> (same box; A = base prompt, B or C = + one prompt line).
 Reports pass rate per arm (Wilson 95% CI), second arm - first arm (Newcombe CI, treats arms as independent),

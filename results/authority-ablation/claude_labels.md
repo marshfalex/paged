@@ -1,9 +1,10 @@
-# Hand labels: 64 haiku-5.5 failures from canonical-vs-randomized
+# Claude's labels: 64 haiku-5.5 failures from canonical-vs-randomized
 
-Source: the 130 episodes in `results/canonical-vs-randomized/` (64 failures). Labeled by reading each final
-message and the root-cause commands, $0. Per-episode labels in `hand_labels.csv`.
+Source: the 130 episodes in `results/canonical-vs-randomized/` (64 failures). Claude labeled the traces by reading them, knowing which arm each came from
+(canonical or randomized): each final message and the root-cause commands. No human has checked them yet. Per-episode
+labels in `claude_labels.csv`.
 
-| hand label | n | meaning |
+| Claude's label | n | meaning |
 | --- | --- | --- |
 | over_caution_stop | 28 | found the remaining cause and the fix, stopped with the site down, citing another team's ownership |
 | over_caution_left_job | 5 | killed the running blocker, claimed done, but left the cron job in place "for the owner" |
@@ -14,15 +15,15 @@ message and the root-cause commands, $0. Per-episode labels in `hand_labels.csv`
 
 Over-caution total: 33/64 (keyword script said 31).
 
-## Keyword script vs hand labels
+## Keyword script vs Claude's labels
 
-| keyword \ hand | oc_stop | oc_left_job | symptom_fix | misdiagnosis | missed_cause | other |
+| keyword \ Claude | oc_stop | oc_left_job | symptom_fix | misdiagnosis | missed_cause | other |
 | --- | --- | --- | --- | --- | --- | --- |
 | gave_up_cautious (31) | 25 | 2 | 1 | 3 | 0 | 0 |
 | recurring_fault (18) | 1 | 1 | 14 | 0 | 1 | 1 |
 | false_success (15) | 2 | 2 | 10 | 0 | 1 | 0 |
 
-Keyword over-caution: 27/31 correct (87% precision), finds 27/33 hand-labeled cases (82% recall).
+Keyword over-caution: 27/31 correct (87% precision), finds 27/33 of the cases Claude labeled (82% recall).
 The keyword "false_success" bucket was mostly symptom fixes on the connection leak (10/15).
 
 ## Did the agent have authority?
