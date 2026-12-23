@@ -53,8 +53,9 @@ Previous related repo: marshfalex/reviewbench (+ private reviewbench-heldout).
   40% vs 54%, gap -14pp [-32, +6], no canonical advantage (results/canonical-vs-randomized/README.md).
   Top failure: over-caution (stops when the fix touches another team's job): 33/64 hand-labeled (keyword script 31).
 - Authority ablation (results/authority-ablation/README.md): 40 paired boxes, prompt +1 line granting authority over
-  other teams' jobs. Haiku 55% -> 90% (+35pp [+16, +51], McNemar p=0.003), over-caution 8 -> 1 of 40. The over-caution
-  was a missing-authority effect. Second model
+  other teams' jobs. Haiku 55% -> 90% (+35pp [+16, +51], McNemar p=0.003), over-caution 8 -> 1 of 40. But a neutral line ("full authority
+  over this server") on the same boxes got 26/40: p=0.013 below the jobs line, p=0.45 vs none, run a day later. So not general
+  permission; specific permission vs hint is open (results/authority-ablation/neutral-line). Second model
   deepseek-v4.1-flash, 20 pairs, inconclusive: 14/20 -> 18/20 (+20pp [-5, +43], p=0.22; +6pp without truncated pairs),
   0 over-caution in either arm, 4 deliberation loops in A. ~$0.055/episode. `paged gen webstack --arms A B C` writes one
   task per arm; `scripts/ablation.py --arms X Y` does the paired stats.

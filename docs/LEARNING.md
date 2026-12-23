@@ -116,9 +116,10 @@ one model, inconclusive on a second.**
 **Honest caveats:**
 
 - **The line may also be a hint.** It mentions "stop or change any job", and a job is often one of the causes. So part of
-  the gain could be from pointing at the answer, not from permission. I tried a neutral line ("full authority
-  over this server") on 20 new boxes: 16/20 vs 17/20, no difference. But I had just made the base prompt clearer about
-  cron jobs, so it couldn't settle the question.
+  the gain could be from pointing at the answer, not from permission. I tested a neutral line ("full authority
+  over this server") on the same 40 boxes: 26/40. That is well below the line naming jobs (36/40, p = 0.013) and not clearly
+  better than nothing (22/40, p = 0.45). So general permission isn't enough. I still can't say if the jobs line worked by
+  allowing the fix or by pointing at it. The neutral runs were also done a day later.
 - **I labeled the failures myself**, knowing which prompt each came from. The pass rates don't depend on my labels.
 - **I added 20 haiku pairs after seeing the first 20** (p = 0.15 at that point). That can inflate significance.
   The second 20 alone still give p = 0.008.
@@ -126,7 +127,8 @@ one model, inconclusive on a second.**
 - **Stopping isn't always wrong.** Leaving another team's job alone can be the right call. The finding is that the
   score depends on whether the prompt says who is allowed to do what.
 
-**The takeaway:** if a benchmark doesn't state the agent's authority, it may be measuring politeness, not skill.
+**The takeaway:** one line in the prompt moved the score by 35 points without changing the task. Prompt wording is part of the
+benchmark, so test it like code.
 
 ## 7. Interview questions
 
@@ -143,5 +145,5 @@ one model, inconclusive on a second.**
 11. What does p = 0.003 mean here? What doesn't it mean?
 12. Tell me about a time your results were wrong. How did you find out?
 13. What is the authority finding, and what is the strongest argument against it?
-14. What experiment would you run next to rule out the "it was just a hint" explanation?
+14. The neutral line scored 26/40. What does that rule out, what does it not, and what would you run next?
 15. How would you use this to train a model rather than just test one, and what could go wrong?
