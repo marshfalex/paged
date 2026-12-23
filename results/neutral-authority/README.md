@@ -20,4 +20,4 @@ significant (Fisher p = 0.09 for pass rate, 0.25 for over-caution).
 
 Follow-up with the old wording on the original 40 boxes: `../authority-ablation/neutral-line/README.md`.
 
-Labels are by one labeler who knew the arm. Cost $0.449 against a $0.60 hard cap. No truncated episodes.
+Claude labeled the traces by reading them, knowing which arm each came from. Cost $0.449 against a $0.60 hard cap. No truncated episodes.

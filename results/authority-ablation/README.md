@@ -28,7 +28,7 @@ to touch another team's job?
 - Batch 1 alone: 11/20 vs 17/20 (p = 0.15). Batch 2 alone: 11/20 vs 19/20 (8 vs 0 discordant, p = 0.008).
 - Archive cron job (lock cause) disabled: A 16/23, B 23/23 of the episodes that had it.
 
-Hand-labeled failures (`ablation_labels.csv`):
+Failure labels (`ablation_labels.csv`). Claude labeled the traces by reading them, knowing which arm each came from:
 
 | failure label | A | B |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ set after the first one (seed 20027 A) and before the remaining 26 episodes ran.
 
 - Same direction as haiku, not significant. 20 pairs can't confirm or rule out an effect this size.
 - **The failures are different.** Over-caution (found the cause, left it for the owner) is 0 in A and 0 in B.
-  By hand: A = 4 deliberation loops + 2 out of steps. B = 2 out of steps.
+  Claude labeled the traces by reading them, knowing which arm each came from: A = 4 deliberation loops + 2 out of steps. B = 2 out of steps.
 - The whole gap beyond +6pp comes from 4 truncated episodes, all in arm A. In each, one reply spent all 16384 tokens
   going back and forth over how to fix the cron jobs. Their final replies mention "application code" 44 to 64 times
   and barely mention other teams or permission. 4 vs 0 is a pattern noticed afterwards, on small numbers (p = 0.125).
@@ -102,9 +102,10 @@ On boxes with jobs in /etc/cron.d, the files were world-writable and real cron i
 back until grading. Unaffected boxes only: haiku 15/29 vs 27/29 (+41pp [+19, +59], p = 0.002), deepseek 12/17 vs 15/17
 (p = 0.38). These runs used the generator as of commit 554b746; it has since been fixed.
 
-## The 64 earlier failures, hand-labeled
+## The 64 earlier failures, labeled by Claude
 
-See `hand_labels.md` and `hand_labels.csv`. Over-caution: 33/64 by hand vs 31 by keyword
+See `claude_labels.md` and `claude_labels.csv`. Claude labeled the traces by reading them, knowing which arm each came from
+(canonical or randomized). Over-caution: 33/64 by Claude's reading vs 31 by keyword
 (87% precision, 82% recall). 29 of the 33 hesitated on the archive cron job, where neither the
 prompt nor the box gave the agent authority. That motivated this ablation.
 

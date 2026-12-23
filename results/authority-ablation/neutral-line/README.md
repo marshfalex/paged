@@ -29,7 +29,7 @@ CIs are Newcombe (arms treated as independent), p is exact McNemar on the discor
 - **C ran about a day after A and B** (Dec 22 vs Dec 21), not interleaved. A change in the model or provider can't be ruled out.
 - One episode (20019 C) returned an empty reply at the 4096-token cap and counts as a failure. Without that pair,
   C vs B is p = 0.022 and C vs A is unchanged.
-- C was designed after seeing A and B. Labels are by one labeler who knew the arm. One model, one attempt per box.
+- C was designed after seeing A and B. Claude labeled the traces by reading them, knowing which arm each came from. One model, one attempt per box.
 
 **How the boxes were matched:** generator, grader, sandbox and agent settings from commit 4c1d305. All 400 original A/B files
 regenerate byte for byte and the prompts match the original traces. Each C task is a copy of the A folder with the line
